@@ -1,0 +1,142 @@
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+@theme {
+	--font-sans: 'Google Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial,
+		sans-serif;
+	--color-gin-white: #ffffff;
+	--color-gin-gold: #c8a96b;
+	--color-gin-gold-soft: #f5efe2;
+	--color-gin-emerald: #1e6b50;
+	--color-gin-emerald-dark: #15513c;
+	--color-gin-emerald-deep: #0f3528;
+	--color-gin-emerald-soft: #eef5f2;
+	--color-gin-charcoal: #171b19;
+	--color-gin-muted: #58635e;
+	--color-gin-surface: #f6f8f7;
+}
+
+:root {
+	font-family: 'Google Sans', Arial, sans-serif;
+	color: #171b19;
+	background: #ffffff;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	scroll-behavior: smooth;
+
+	--color-white: #ffffff;
+	--color-gold: #c8a96b;
+	--color-gold-soft: #f5efe2;
+	--color-emerald: #1e6b50;
+	--color-emerald-deep: #0f3528;
+	--color-emerald-soft: #eef5f2;
+	--color-charcoal: #171b19;
+	--color-muted: #58635e;
+	--color-surface: #f6f8f7;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-padding-top: 5.5rem;
+}
+
+html.lenis,
+html.lenis body {
+	height: auto;
+}
+
+.lenis.lenis-smooth {
+	scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+	overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+	overflow: hidden;
+}
+
+body {
+	min-width: 320px;
+	margin: 0;
+	background-color: var(--color-white);
+	color: var(--color-charcoal);
+	font-family: var(--font-sans);
+}
+
+::selection {
+	color: var(--color-white);
+	background: var(--color-emerald);
+}
+
+:focus-visible {
+	outline: 3px solid var(--color-emerald);
+	outline-offset: 3px;
+	box-shadow: 0 0 0 3px var(--color-white);
+}
+
+.gin-eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--color-emerald);
+}
+
+.gin-eyebrow-bars {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.gin-eyebrow-bars span:first-child {
+	display: block;
+	width: 24px;
+	height: 2px;
+	border-radius: 999px;
+	background: var(--color-gold);
+}
+
+.gin-eyebrow-bars span:last-child {
+	display: block;
+	width: 16px;
+	height: 2px;
+	border-radius: 999px;
+	background: var(--color-gold);
+}
+
+.gin-container {
+	width: min(100% - 2rem, 1220px);
+	margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+	.gin-container {
+		width: min(100% - 3rem, 1220px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
