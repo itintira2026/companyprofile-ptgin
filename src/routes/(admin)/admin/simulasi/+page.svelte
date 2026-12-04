@@ -44,7 +44,8 @@
 				selectedCategory === 'elektronik'
 					? 'Simulasi Gadai Elektronik'
 					: 'Simulasi Gadai Kendaraan';
-			description = 'Masukkan parameter resmi yang telah disetujui manajemen sebelum mempublikasikan.';
+			description =
+				'Masukkan parameter resmi yang telah disetujui manajemen sebelum mempublikasikan.';
 			minVal = 0;
 			maxVal = 50000000;
 			ltvPercent = 70;
@@ -75,14 +76,16 @@
 	<ToastBanner type="success" message={form?.success} />
 	<ToastBanner type="error" message={form?.error} />
 
-	<div class="rounded-2xl border border-[#c8a96b]/45 bg-[#f5efe2]/70 p-4 text-xs leading-relaxed text-[#58635e]">
+	<div
+		class="rounded-2xl border border-[#c8a96b]/45 bg-[#f5efe2]/70 p-4 text-xs leading-relaxed text-[#58635e]"
+	>
 		<div class="flex items-start gap-2.5">
 			<ShieldAlert class="mt-0.5 h-4 w-4 shrink-0 text-[#8c6b2d]" />
 			<p>
 				<strong class="text-[#171b19]">Kontrol Integritas Finansial:</strong> Halaman publik
 				<code class="font-mono">/simulasi</code> hanya menampilkan perhitungan jika konfigurasi
-				kategori terkait berstatus <strong>Dipublikasikan</strong> dengan parameter resmi yang Anda
-				masukkan di sini.
+				kategori terkait berstatus <strong>Dipublikasikan</strong> dengan parameter resmi yang Anda masukkan
+				di sini.
 			</p>
 		</div>
 	</div>
@@ -94,7 +97,7 @@
 				onclick={() => (selectedCategory = cat as 'elektronik' | 'kendaraan')}
 				class="rounded-full px-5 py-2 text-xs font-semibold capitalize {selectedCategory === cat
 					? 'bg-[#1e6b50] text-white'
-					: 'bg-white text-[#58635e] border border-[#171b19]/12'}"
+					: 'border border-[#171b19]/12 bg-white text-[#58635e]'}"
 			>
 				Kategori {cat}
 			</button>
@@ -132,13 +135,14 @@
 					rows="2"
 					required
 					bind:value={description}
-					class="w-full rounded-xl border border-[#171b19]/15 text-sm"
-				></textarea>
+					class="w-full rounded-xl border border-[#171b19]/15 text-sm"></textarea>
 			</div>
 
 			<div class="grid gap-4 sm:grid-cols-2">
 				<div>
-					<label for="sim-min" class="mb-1 block text-xs font-semibold">Nilai Barang Minimum (Rp)</label>
+					<label for="sim-min" class="mb-1 block text-xs font-semibold">
+						Nilai Barang Minimum (Rp)
+					</label>
 					<input
 						id="sim-min"
 						name="min_estimated_value"
@@ -150,7 +154,9 @@
 					/>
 				</div>
 				<div>
-					<label for="sim-max" class="mb-1 block text-xs font-semibold">Nilai Barang Maksimum (Rp)</label>
+					<label for="sim-max" class="mb-1 block text-xs font-semibold">
+						Nilai Barang Maksimum (Rp)
+					</label>
 					<input
 						id="sim-max"
 						name="max_estimated_value"
@@ -162,7 +168,9 @@
 					/>
 				</div>
 				<div>
-					<label for="sim-ltv" class="mb-1 block text-xs font-semibold">Persentase Taksiran / LTV (%)</label>
+					<label for="sim-ltv" class="mb-1 block text-xs font-semibold">
+						Persentase Taksiran / LTV (%)
+					</label>
 					<input
 						id="sim-ltv"
 						name="ltv_percent"
@@ -176,7 +184,9 @@
 					/>
 				</div>
 				<div>
-					<label for="sim-fee" class="mb-1 block text-xs font-semibold">Persentase Biaya Layanan (%)</label>
+					<label for="sim-fee" class="mb-1 block text-xs font-semibold">
+						Persentase Biaya Layanan (%)
+					</label>
 					<input
 						id="sim-fee"
 						name="service_fee_percent"
@@ -207,19 +217,22 @@
 			</div>
 
 			<div>
-				<label for="sim-disclaimer" class="mb-1 block text-xs font-semibold">Teks Disclaimer Resmi</label>
+				<label for="sim-disclaimer" class="mb-1 block text-xs font-semibold">
+					Teks Disclaimer Resmi
+				</label>
 				<textarea
 					id="sim-disclaimer"
 					name="disclaimer"
 					rows="3"
 					required
 					bind:value={disclaimer}
-					class="w-full rounded-xl border border-[#171b19]/15 text-sm"
-				></textarea>
+					class="w-full rounded-xl border border-[#171b19]/15 text-sm"></textarea>
 			</div>
 
 			<div>
-				<label for="sim-notes" class="mb-1 block text-xs font-semibold">Catatan Internal (Opsional)</label>
+				<label for="sim-notes" class="mb-1 block text-xs font-semibold">
+					Catatan Internal (Opsional)
+				</label>
 				<input
 					id="sim-notes"
 					name="notes"
@@ -229,7 +242,9 @@
 				/>
 			</div>
 
-			<div class="flex flex-wrap items-center justify-between gap-4 border-t border-[#171b19]/10 pt-4">
+			<div
+				class="flex flex-wrap items-center justify-between gap-4 border-t border-[#171b19]/10 pt-4"
+			>
 				<label class="inline-flex items-center gap-2 text-xs font-semibold text-[#171b19]">
 					<input
 						type="checkbox"
@@ -283,7 +298,9 @@
 					<span>Riwayat Perubahan Simulasi</span>
 				</h2>
 				{#if data.logs.length === 0}
-					<p class="mt-3 text-xs text-[#58635e]">Belum ada riwayat perubahan konfigurasi simulasi.</p>
+					<p class="mt-3 text-xs text-[#58635e]">
+						Belum ada riwayat perubahan konfigurasi simulasi.
+					</p>
 				{:else}
 					<ul class="mt-3 divide-y divide-[#171b19]/8 text-xs">
 						{#each data.logs as log (log.id)}

@@ -4,9 +4,11 @@ import {
 	mapStaticBranchesToRecords,
 	verifiedCompanyProfile,
 	verifiedCompanyValues,
+	verifiedFaqs,
 	verifiedManagement,
 	verifiedServices,
-	verifiedSiteSettings
+	verifiedSiteSettings,
+	verifiedTestimonials
 } from '#lib/data/verified-defaults.js';
 import { validateMediaFile } from '#lib/schemas/cms.js';
 import type {
@@ -17,6 +19,7 @@ import type {
 	CategoryRecord,
 	CompanyProfileRecord,
 	CompanyValueRecord,
+	FaqRecord,
 	ManagementRecord,
 	MediaRecord,
 	MilestoneRecord,
@@ -24,7 +27,8 @@ import type {
 	SeoMetadataRecord,
 	ServiceRecord,
 	SimulationConfigRecord,
-	SiteSettingsRecord
+	SiteSettingsRecord,
+	TestimonialRecord
 } from '#lib/types/cms.js';
 
 export const MEDIA_BUCKET = 'gin-media';
@@ -148,7 +152,11 @@ export async function getPublishedArticles(
 	const from = (page - 1) * pageSize;
 	const to = from + pageSize - 1;
 
-	const { data, count, error: dbError } = await query
+	const {
+		data,
+		count,
+		error: dbError
+	} = await query
 		.order('published_at', { ascending: false, nullsFirst: false })
 		.order('created_at', { ascending: false })
 		.range(from, to);
@@ -350,6 +358,42 @@ export async function getSeoMetadata(
 	return data as SeoMetadataRecord;
 }
 
+export async function getPublishedFaqs(supabase: SupabaseClient | null): Promise<FaqRecord[]> {
+	if (!supabase) return verifiedFaqs;
+
+	const { data, error: dbError } = await supabase
+		.from('faqs')
+		.select('*')
+		.eq('is_published', true)
+		.order('sort_order', { ascending: true })
+		.order('created_at', { ascending: true });
+
+	if (dbError || !data || data.length === 0) {
+		return verifiedFaqs;
+	}
+
+	return data as FaqRecord[];
+}
+
+export async function getPublishedTestimonials(
+	supabase: SupabaseClient | null
+): Promise<TestimonialRecord[]> {
+	if (!supabase) return verifiedTestimonials;
+
+	const { data, error: dbError } = await supabase
+		.from('testimonials')
+		.select('*')
+		.eq('is_published', true)
+		.order('created_at', { ascending: false })
+		.limit(30);
+
+	if (dbError || !data || data.length === 0) {
+		return verifiedTestimonials;
+	}
+
+	return data as TestimonialRecord[];
+}
+
 export async function requireAdmin(
 	locals: App.Locals,
 	currentPath = '/admin/dashboard'
@@ -501,9 +545,15 @@ export async function getAdminDashboardStats(supabase: SupabaseClient): Promise<
 
 	const [pubBranchRes, allBranchRes, pubArtRes, draftArtRes, mediaRes, simRes, logsRes] =
 		await Promise.all([
-			supabase.from('branches').select('id', { count: 'exact', head: true }).eq('is_published', true),
+			supabase
+				.from('branches')
+				.select('id', { count: 'exact', head: true })
+				.eq('is_published', true),
 			supabase.from('branches').select('id', { count: 'exact', head: true }),
-			supabase.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'published'),
+			supabase
+				.from('articles')
+				.select('id', { count: 'exact', head: true })
+				.eq('status', 'published'),
 			supabase.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'draft'),
 			supabase.from('media').select('id', { count: 'exact', head: true }),
 			supabase

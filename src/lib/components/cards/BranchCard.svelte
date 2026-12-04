@@ -61,7 +61,7 @@
 				target="_blank"
 				rel="noreferrer noopener"
 				aria-label={`Hubungi ${branch.name} melalui WhatsApp`}
-				class="flex flex-col gap-0.5 rounded-xl border border-[#1e6b50]/15 bg-[#eef5f2]/70 px-3 py-2.5 text-left transition-colors hover:bg-[#1e6b50] hover:text-white group/wa"
+				class="group/wa flex flex-col gap-0.5 rounded-xl border border-[#1e6b50]/15 bg-[#eef5f2]/70 px-3 py-2.5 text-left transition-colors hover:bg-[#1e6b50] hover:text-white"
 			>
 				<span
 					class="inline-flex items-center gap-1 text-[11px] font-medium text-[#1e6b50] group-hover/wa:text-white/90"

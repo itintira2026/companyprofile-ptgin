@@ -14,5 +14,27 @@ export default defineConfig({
 			},
 			adapter: adapter()
 		})
-	]
+	],
+	optimizeDeps: {
+		include: [
+			'gsap',
+			'gsap/ScrollTrigger',
+			'lenis',
+			'leaflet',
+			'@supabase/supabase-js',
+			'@supabase/ssr',
+			'zod',
+			'clsx',
+			'tailwind-merge'
+		],
+		exclude: ['@lucide/svelte']
+	},
+	server: {
+		warmup: {
+			clientFiles: [
+				'./src/routes/(public)/+layout.svelte',
+				'./src/routes/(public)/+page.svelte'
+			]
+		}
+	}
 });

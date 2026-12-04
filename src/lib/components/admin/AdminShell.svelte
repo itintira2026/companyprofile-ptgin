@@ -3,11 +3,13 @@
 		Building2,
 		Calculator,
 		ExternalLink,
+		HelpCircle,
 		Image as ImageIcon,
 		LayoutDashboard,
 		LogOut,
 		MapPin,
 		Menu,
+		MessageSquareQuote,
 		Newspaper,
 		Settings,
 		X
@@ -31,6 +33,8 @@
 		{ label: 'Cabang', href: '/admin/cabang', icon: MapPin },
 		{ label: 'Tentang Kami', href: '/admin/tentang-kami', icon: Building2 },
 		{ label: 'Berita', href: '/admin/berita', icon: Newspaper },
+		{ label: 'Testimoni', href: '/admin/testimoni', icon: MessageSquareQuote },
+		{ label: 'FAQ', href: '/admin/faq', icon: HelpCircle },
 		{ label: 'Simulasi Gadai', href: '/admin/simulasi', icon: Calculator },
 		{ label: 'Media Library', href: '/admin/media', icon: ImageIcon },
 		{ label: 'Pengaturan & SEO', href: '/admin/pengaturan', icon: Settings }
@@ -116,7 +120,9 @@
 
 	<!-- Main column -->
 	<div class="flex min-w-0 flex-1 flex-col">
-		<header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#171b19]/10 bg-white px-4 sm:px-6">
+		<header
+			class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#171b19]/10 bg-white px-4 sm:px-6"
+		>
 			<div class="flex items-center gap-3">
 				<button
 					type="button"

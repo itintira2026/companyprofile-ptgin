@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { ExternalLink, Info, LayoutGrid, MapPin, MessageCircle, Navigation, Search } from '@lucide/svelte';
+	import {
+		ExternalLink,
+		Info,
+		LayoutGrid,
+		MapPin,
+		MessageCircle,
+		Navigation,
+		Search
+	} from '@lucide/svelte';
 	import type { PageProps } from './$types';
 	import BranchCard from '#lib/components/cards/BranchCard.svelte';
 	import SectionEyebrow from '#lib/components/ui/SectionEyebrow.svelte';
@@ -58,25 +66,32 @@
 	jsonLd={[breadcrumbJsonLd]}
 />
 
-<section class="border-b border-[#171b19]/8 bg-gradient-to-b from-[#f6f8f7] to-white py-12 lg:py-16">
+<section
+	class="border-b border-[#171b19]/8 bg-gradient-to-b from-[#f6f8f7] to-white py-12 lg:py-16"
+>
 	<div class="gin-container">
 		<SectionEyebrow label="Jaringan Cabang Resmi" />
 		<h1 class="mt-3 max-w-3xl text-3xl font-bold tracking-tight text-[#171b19] sm:text-5xl">
 			Temukan Cabang GIN Terdekat.
 		</h1>
 		<p class="mt-4 max-w-2xl text-base leading-relaxed text-[#58635e]">
-			Lihat informasi kontak telepon, WhatsApp, serta tautan Google Maps resmi untuk seluruh
-			cabang Gadai Intira Nusantara di {data.siteSettings.service_region}.
+			Lihat informasi kontak telepon, WhatsApp, serta tautan Google Maps resmi untuk seluruh cabang
+			Gadai Intira Nusantara di {data.siteSettings.service_region}.
 		</p>
 
 		<div class="mt-8 grid gap-4 lg:grid-cols-12 lg:items-end">
 			<div
 				class="rounded-2xl border border-[#171b19]/10 bg-white p-4 shadow-[0_14px_36px_rgba(23,27,25,0.05)] lg:col-span-7"
 			>
-				<label for="branch-search" class="mb-2 block text-xs font-semibold tracking-wide text-[#171b19]">
+				<label
+					for="branch-search"
+					class="mb-2 block text-xs font-semibold tracking-wide text-[#171b19]"
+				>
 					Cari nama cabang atau wilayah
 				</label>
-				<div class="flex items-center gap-2.5 rounded-xl border border-[#171b19]/15 bg-[#f8faf9] px-3.5 py-2.5 focus-within:border-[#1e6b50] focus-within:bg-white">
+				<div
+					class="flex items-center gap-2.5 rounded-xl border border-[#171b19]/15 bg-[#f8faf9] px-3.5 py-2.5 focus-within:border-[#1e6b50] focus-within:bg-white"
+				>
 					<Search class="h-4 w-4 shrink-0 text-[#1e6b50]" />
 					<input
 						id="branch-search"
@@ -96,7 +111,8 @@
 							<button
 								type="button"
 								onclick={() => (selectedCity = city)}
-								class="rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors {selectedCity === city
+								class="rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors {selectedCity ===
+								city
 									? 'border-[#1e6b50] bg-[#1e6b50] text-white'
 									: 'border-[#171b19]/12 bg-white text-[#171b19] hover:border-[#1e6b50]'}"
 							>
@@ -114,7 +130,8 @@
 					<button
 						type="button"
 						onclick={() => (viewMode = 'grid')}
-						class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors {viewMode === 'grid'
+						class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors {viewMode ===
+						'grid'
 							? 'bg-[#1e6b50] text-white'
 							: 'text-[#58635e] hover:text-[#171b19]'}"
 					>
@@ -124,7 +141,8 @@
 					<button
 						type="button"
 						onclick={() => (viewMode = 'map')}
-						class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors {viewMode === 'map'
+						class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors {viewMode ===
+						'map'
 							? 'bg-[#1e6b50] text-white'
 							: 'text-[#58635e] hover:text-[#171b19]'}"
 					>
@@ -136,7 +154,9 @@
 		</div>
 
 		{#if hasAnyMissingAddress}
-			<p class="mt-4 inline-flex items-start gap-2 rounded-xl border border-[#c8a96b]/35 bg-[#f5efe2]/60 px-3.5 py-2 text-xs leading-relaxed text-[#58635e]">
+			<p
+				class="mt-4 inline-flex items-start gap-2 rounded-xl border border-[#c8a96b]/35 bg-[#f5efe2]/60 px-3.5 py-2 text-xs leading-relaxed text-[#58635e]"
+			>
 				<Info class="mt-0.5 h-4 w-4 shrink-0 text-[#8c6b2d]" />
 				<span>
 					Alamat jalan lengkap untuk beberapa cabang sedang dalam pembaruan melalui CMS; gunakan
@@ -152,7 +172,10 @@
 		<div class="mb-8 flex flex-wrap items-end justify-between gap-4">
 			<div>
 				<SectionEyebrow label="Lokasi &amp; Kontak" />
-				<h2 id="branch-list-title" class="mt-2 text-2xl font-bold tracking-tight text-[#171b19] sm:text-3xl">
+				<h2
+					id="branch-list-title"
+					class="mt-2 text-2xl font-bold tracking-tight text-[#171b19] sm:text-3xl"
+				>
 					Daftar Cabang Resmi GIN
 				</h2>
 			</div>
@@ -211,14 +234,18 @@
 
 				{#if activeBranch}
 					<div class="lg:col-span-7">
-						<div class="sticky top-24 overflow-hidden rounded-3xl border border-[#171b19]/12 bg-white shadow-[0_18px_44px_rgba(23,27,25,0.06)]">
+						<div
+							class="sticky top-24 overflow-hidden rounded-3xl border border-[#171b19]/12 bg-white shadow-[0_18px_44px_rgba(23,27,25,0.06)]"
+						>
 							<img
 								src={activeBranch.image_url}
 								alt={`Foto ${activeBranch.name}`}
 								class="aspect-[16/9] w-full object-cover"
 							/>
 							<div class="p-6 sm:p-8">
-								<span class="rounded-full bg-[#eef5f2] px-3 py-1 text-xs font-bold tracking-wider text-[#1e6b50] uppercase">
+								<span
+									class="rounded-full bg-[#eef5f2] px-3 py-1 text-xs font-bold tracking-wider text-[#1e6b50] uppercase"
+								>
 									{activeBranch.short_name}
 								</span>
 								<h3 class="mt-3 text-2xl font-bold text-[#171b19]">{activeBranch.name}</h3>

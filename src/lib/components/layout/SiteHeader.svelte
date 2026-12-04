@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { ArrowRight, Download, Menu, X } from '@lucide/svelte';
+	import { ArrowRight, ChevronDown, Download, Menu, X } from '@lucide/svelte';
 	import { page } from '$app/state';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, fly, slide } from 'svelte/transition';
 
 	let mobileOpen = $state(false);
 	let scrolled = $state(false);
+	let produkOpen = $state(false);
+	let mobileProdukOpen = $state(false);
 
 	const navItems = [
 		{ label: 'Beranda', href: '/' },
@@ -13,13 +15,22 @@
 		{ label: 'Berita', href: '/berita' }
 	];
 
+	const productItems = [
+		{ label: 'Gadai Elektronik', href: '/produk/gadai-elektronik' },
+		{ label: 'Gadai Kendaraan', href: '/produk/gadai-bpkb-kendaraan' }
+	];
+
 	function isActive(href: string, currentPath: string): boolean {
 		if (href === '/') return currentPath === '/';
 		return currentPath === href || currentPath.startsWith(`${href}/`);
 	}
 
+	let isProdukActive = $derived(page.url.pathname.startsWith('/produk'));
+	let homeActive = $derived(isActive('/', page.url.pathname));
+
 	function closeMobile() {
 		mobileOpen = false;
+		mobileProdukOpen = false;
 	}
 
 	$effect(() => {
@@ -28,8 +39,9 @@
 			scrolled = window.scrollY > 12;
 		};
 		const onKeyDown = (e: KeyboardEvent) => {
-			if (e.key === 'Escape' && mobileOpen) {
-				mobileOpen = false;
+			if (e.key === 'Escape') {
+				if (mobileOpen) closeMobile();
+				if (produkOpen) produkOpen = false;
 			}
 		};
 		onScroll();
@@ -51,7 +63,7 @@
 	<div class="gin-container flex h-[74px] items-center justify-between gap-4">
 		<a
 			href="/"
-			aria-label="GIN GADAI INTIRA NUSANTARA, kembali ke Beranda"
+			aria-label="Gadai Intira Nusantara, kembali ke Beranda"
 			class="flex shrink-0 items-center gap-3 no-underline"
 		>
 			<img
@@ -59,19 +71,85 @@
 				alt="Logo Resmi Gadai Intira Nusantara"
 				class="h-10 w-10 rounded-full object-contain"
 			/>
-			<div class="flex items-center gap-2.5">
-				<span class="text-xl font-bold tracking-tight text-[#1e6b50]">GIN</span>
-				<span class="hidden h-5 w-px bg-[#171b19]/15 sm:block" aria-hidden="true"></span>
-				<span
-					class="hidden text-[10px] leading-tight font-semibold tracking-[0.12em] text-[#171b19] uppercase sm:block"
-				>
-					GADAI INTIRA<br />NUSANTARA
-				</span>
-			</div>
+			<span class="text-base font-semibold tracking-tight text-[#1e6b50] sm:text-lg">
+				Gadai Intira Nusantara
+			</span>
 		</a>
 
 		<nav aria-label="Navigasi utama" class="hidden items-center gap-7 lg:flex">
-			{#each navItems as item (item.href)}
+			<!-- Beranda -->
+			<a
+				href="/"
+				aria-current={homeActive ? 'page' : undefined}
+				class="relative py-1.5 text-sm font-medium transition-colors {homeActive
+					? 'font-semibold text-[#1e6b50]'
+					: 'text-[#171b19]/80 hover:text-[#1e6b50]'}"
+			>
+				Beranda
+				{#if homeActive}
+					<span
+						class="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#1e6b50]"
+						aria-hidden="true"
+					></span>
+				{/if}
+			</a>
+
+			<!-- Produk Dropdown -->
+			<div
+				class="relative"
+				role="none"
+				onmouseenter={() => (produkOpen = true)}
+				onmouseleave={() => (produkOpen = false)}
+			>
+				<button
+					type="button"
+					onclick={() => (produkOpen = !produkOpen)}
+					aria-expanded={produkOpen}
+					aria-haspopup="true"
+					class="relative inline-flex cursor-pointer items-center gap-1 py-1.5 text-sm font-medium transition-colors {isProdukActive
+						? 'font-semibold text-[#1e6b50]'
+						: 'text-[#171b19]/80 hover:text-[#1e6b50]'}"
+				>
+					<span>Produk</span>
+					<ChevronDown
+						class="h-3.5 w-3.5 transition-transform duration-200 {produkOpen ? 'rotate-180' : ''}"
+					/>
+					{#if isProdukActive}
+						<span
+							class="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#1e6b50]"
+							aria-hidden="true"
+						></span>
+					{/if}
+				</button>
+
+				{#if produkOpen}
+					<div
+						transition:fly={{ y: 6, duration: 160 }}
+						class="absolute top-full left-0 z-50 w-60 pt-2"
+					>
+						<div
+							class="overflow-hidden rounded-2xl border border-[#171b19]/10 bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(15,53,40,0.18)]"
+						>
+							{#each productItems as prod (prod.href)}
+								{@const active = isActive(prod.href, page.url.pathname)}
+								<a
+									href={prod.href}
+									onclick={() => (produkOpen = false)}
+									class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors {active
+										? 'bg-[#eef5f2] font-semibold text-[#1e6b50]'
+										: 'text-[#171b19]/85 hover:bg-[#f6f8f7] hover:text-[#1e6b50]'}"
+								>
+									<span>{prod.label}</span>
+									<ArrowRight class="h-3.5 w-3.5 opacity-50" />
+								</a>
+							{/each}
+						</div>
+					</div>
+				{/if}
+			</div>
+
+			<!-- Other Nav Items -->
+			{#each navItems.slice(1) as item (item.href)}
 				{@const active = isActive(item.href, page.url.pathname)}
 				<a
 					href={item.href}
@@ -138,7 +216,56 @@
 			class="absolute right-0 left-0 z-40 border-b border-[#171b19]/10 bg-white px-4 py-5 shadow-xl lg:hidden"
 		>
 			<nav aria-label="Navigasi seluler" class="flex flex-col gap-1">
-				{#each navItems as item (item.href)}
+				<a
+					href="/"
+					onclick={closeMobile}
+					aria-current={isActive('/', page.url.pathname) ? 'page' : undefined}
+					class="rounded-xl px-4 py-3 text-sm font-medium transition-colors {isActive(
+						'/',
+						page.url.pathname
+					)
+						? 'bg-[#eef5f2] font-semibold text-[#1e6b50]'
+						: 'text-[#171b19] hover:bg-[#f6f8f7]'}"
+				>
+					Beranda
+				</a>
+
+				<!-- Mobile Produk Dropdown -->
+				<div>
+					<button
+						type="button"
+						onclick={() => (mobileProdukOpen = !mobileProdukOpen)}
+						aria-expanded={mobileProdukOpen}
+						class="flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors {isProdukActive
+							? 'bg-[#eef5f2] font-semibold text-[#1e6b50]'
+							: 'text-[#171b19] hover:bg-[#f6f8f7]'}"
+					>
+						<span>Produk</span>
+						<ChevronDown
+							class="h-4 w-4 transition-transform duration-200 {mobileProdukOpen
+								? 'rotate-180'
+								: ''}"
+						/>
+					</button>
+					{#if mobileProdukOpen}
+						<div transition:slide={{ duration: 180 }} class="mt-1 space-y-1 pl-4">
+							{#each productItems as prod (prod.href)}
+								{@const active = isActive(prod.href, page.url.pathname)}
+								<a
+									href={prod.href}
+									onclick={closeMobile}
+									class="block rounded-xl px-4 py-2.5 text-sm font-medium transition-colors {active
+										? 'bg-[#eef5f2] font-semibold text-[#1e6b50]'
+										: 'text-[#58635e] hover:bg-[#f6f8f7] hover:text-[#171b19]'}"
+								>
+									{prod.label}
+								</a>
+							{/each}
+						</div>
+					{/if}
+				</div>
+
+				{#each navItems.slice(1) as item (item.href)}
 					{@const active = isActive(item.href, page.url.pathname)}
 					<a
 						href={item.href}

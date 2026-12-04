@@ -39,9 +39,13 @@
 
 <div class="space-y-6">
 	<div>
-		<h1 class="text-2xl font-bold tracking-tight text-[#171b19]">Media Library (Supabase Storage)</h1>
+		<h1 class="text-2xl font-bold tracking-tight text-[#171b19]">
+			Media Library (Supabase Storage)
+		</h1>
 		<p class="mt-1 text-sm text-[#58635e]">
-			Unggah gambar aman (JPG, PNG, WebP, AVIF, maks 5 MB) ke bucket <code class="font-mono">gin-media</code>.
+			Unggah gambar aman (JPG, PNG, WebP, AVIF, maks 5 MB) ke bucket <code class="font-mono">
+				gin-media
+			</code>.
 		</p>
 	</div>
 
@@ -68,7 +72,11 @@
 		</div>
 		<div class="sm:col-span-3">
 			<label for="media-folder" class="mb-1 block text-xs font-semibold">Folder</label>
-			<select id="media-folder" name="folder" class="w-full rounded-xl border border-[#171b19]/15 text-sm">
+			<select
+				id="media-folder"
+				name="folder"
+				class="w-full rounded-xl border border-[#171b19]/15 text-sm"
+			>
 				<option value="uploads">uploads</option>
 				<option value="branches">branches</option>
 				<option value="news">news</option>
@@ -108,14 +116,18 @@
 	</div>
 
 	{#if filteredMedia.length === 0}
-		<div class="rounded-2xl border border-dashed border-[#171b19]/15 bg-white p-12 text-center text-sm text-[#58635e]">
+		<div
+			class="rounded-2xl border border-dashed border-[#171b19]/15 bg-white p-12 text-center text-sm text-[#58635e]"
+		>
 			<ImageIcon class="mx-auto mb-2 h-7 w-7 text-[#1e6b50]" />
 			Belum ada berkas media yang diunggah ke Supabase Storage.
 		</div>
 	{:else}
 		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 			{#each filteredMedia as item (item.id)}
-				<article class="flex flex-col overflow-hidden rounded-2xl border border-[#171b19]/10 bg-white">
+				<article
+					class="flex flex-col overflow-hidden rounded-2xl border border-[#171b19]/10 bg-white"
+				>
 					<img
 						src={item.public_url}
 						alt={item.alt_text || item.file_name}
@@ -130,7 +142,9 @@
 							{item.folder} • {formatFileSize(item.size_bytes)} • {formatDateId(item.created_at)}
 						</p>
 
-						<div class="mt-3 flex items-center justify-between gap-2 pt-2 border-t border-[#171b19]/8">
+						<div
+							class="mt-3 flex items-center justify-between gap-2 border-t border-[#171b19]/8 pt-2"
+						>
 							<button
 								type="button"
 								onclick={() => copyUrl(item.id, item.public_url)}

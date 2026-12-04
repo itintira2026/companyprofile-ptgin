@@ -41,6 +41,16 @@ test('homepage renders headline, brand value, services, branch locator, and news
 	assert.doesNotMatch(rendered, /Gadai Inti Nusantara|Gadai Inti Tra Nusantara/i);
 });
 
+test('hero carousel declares a single autoplay interval', async () => {
+	const source = await readFile(
+		new URL('../src/lib/components/sections/HeroSection.svelte', import.meta.url),
+		'utf8'
+	);
+	const declarations = source.match(/const\s+AUTOPLAY_MS\s*=/g) ?? [];
+
+	assert.equal(declarations.length, 1);
+});
+
 test('global keyboard focus indicator has a contrasting ring on light and emerald backgrounds', async () => {
 	const globalStyles = await readFile(new URL('../src/routes/layout.css', import.meta.url), 'utf8');
 	const colors = Object.fromEntries(

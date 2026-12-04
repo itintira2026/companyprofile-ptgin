@@ -1,7 +1,11 @@
 import { createServerClient } from '@supabase/ssr';
 import type { RequestEvent } from '@sveltejs/kit';
-import { env as privateEnv } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from '$app/env/private';
+import {
+	PUBLIC_SUPABASE_ANON_KEY,
+	PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+	PUBLIC_SUPABASE_URL
+} from '$app/env/public';
 
 export interface SupabaseConfig {
 	url: string;
@@ -10,11 +14,11 @@ export interface SupabaseConfig {
 }
 
 export function getSupabaseServerConfig(): SupabaseConfig {
-	const url = (privateEnv.SUPABASE_URL || publicEnv.PUBLIC_SUPABASE_URL || '').trim();
+	const url = (SUPABASE_URL || PUBLIC_SUPABASE_URL || '').trim();
 	const publishableKey = (
-		publicEnv.PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-		publicEnv.PUBLIC_SUPABASE_ANON_KEY ||
-		privateEnv.SUPABASE_ANON_KEY ||
+		PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+		PUBLIC_SUPABASE_ANON_KEY ||
+		SUPABASE_ANON_KEY ||
 		''
 	).trim();
 
@@ -25,6 +29,28 @@ export function getSupabaseServerConfig(): SupabaseConfig {
 	};
 }
 
+const SUPABASE_FETCH_TIMEOUT_MS = 4000;
+
+function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+	const controller = new AbortController();
+	const timeoutId = setTimeout(() => controller.abort(), SUPABASE_FETCH_TIMEOUT_MS);
+
+	if (init?.signal) {
+		if (init.signal.aborted) {
+			controller.abort();
+		} else {
+			init.signal.addEventListener('abort', () => controller.abort(), { once: true });
+		}
+	}
+
+	return fetch(input, {
+		...init,
+		signal: controller.signal
+	}).finally(() => {
+		clearTimeout(timeoutId);
+	});
+}
+
 export function createSupabaseServerClient(event: RequestEvent) {
 	const { url, publishableKey, isConfigured } = getSupabaseServerConfig();
 	if (!isConfigured) {
@@ -32,6 +58,9 @@ export function createSupabaseServerClient(event: RequestEvent) {
 	}
 
 	return createServerClient(url, publishableKey, {
+		global: {
+			fetch: fetchWithTimeout
+		},
 		cookies: {
 			getAll: () => event.cookies.getAll(),
 			setAll: (cookiesToSet) => {

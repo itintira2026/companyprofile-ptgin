@@ -57,12 +57,7 @@ export const actions: Actions = {
 
 		const { id, ...payload } = parsed.data;
 		const { data: upserted, error: upsertErr } = id
-			? await supabase
-					.from('simulation_configs')
-					.update(payload)
-					.eq('id', id)
-					.select('id')
-					.single()
+			? await supabase.from('simulation_configs').update(payload).eq('id', id).select('id').single()
 			: await supabase
 					.from('simulation_configs')
 					.upsert(payload, { onConflict: 'category' })

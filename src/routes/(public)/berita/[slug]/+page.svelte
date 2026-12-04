@@ -9,9 +9,7 @@
 	let { data }: PageProps = $props();
 
 	let paragraphs = $derived(parseArticleParagraphs(data.article.content));
-	let publishedLabel = $derived(
-		formatDateId(data.article.published_at || data.article.created_at)
-	);
+	let publishedLabel = $derived(formatDateId(data.article.published_at || data.article.created_at));
 
 	let seoTitle = $derived(
 		data.article.seo_title || `${data.article.title} — Gadai Intira Nusantara`
@@ -68,7 +66,9 @@
 				</span>
 			</div>
 
-			<h1 class="mt-4 text-3xl leading-tight font-bold tracking-tight text-[#171b19] sm:text-4xl lg:text-5xl">
+			<h1
+				class="mt-4 text-3xl leading-tight font-bold tracking-tight text-[#171b19] sm:text-4xl lg:text-5xl"
+			>
 				{data.article.title}
 			</h1>
 			<p class="mt-4 text-base leading-relaxed text-[#58635e] sm:text-lg">
@@ -86,7 +86,9 @@
 			</figure>
 		{/if}
 
-		<div class="prose prose-lg mt-10 max-w-none text-[#171b19] prose-headings:text-[#171b19] prose-a:text-[#1e6b50]">
+		<div
+			class="prose prose-lg mt-10 max-w-none text-[#171b19] prose-headings:text-[#171b19] prose-a:text-[#1e6b50]"
+		>
 			{#each paragraphs as paragraph, idx (idx)}
 				<p>{paragraph}</p>
 			{/each}

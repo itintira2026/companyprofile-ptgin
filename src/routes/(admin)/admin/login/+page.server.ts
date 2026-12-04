@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { loginSchema, zodFieldErrors } from '#lib/schemas/cms.js';
+import { isMissingRelationError } from '#lib/services/cms.server.js';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const profile = await locals.getAdminProfile();
@@ -13,9 +14,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		isSupabaseConfigured: locals.isSupabaseConfigured,
 		nextPath: url.searchParams.get('next') || '/admin/dashboard',
 		initialError:
-			errorParam === 'forbidden'
-				? 'Akun Anda tidak memiliki hak akses administrator GIN.'
-				: null
+			errorParam === 'forbidden' ? 'Akun Anda tidak memiliki hak akses administrator GIN.' : null
 	};
 };
 
@@ -32,7 +31,9 @@ export const actions: Actions = {
 		const formData = await request.formData();
 		const rawEmail = String(formData.get('email') ?? '');
 		const rawPassword = String(formData.get('password') ?? '');
-		const nextParam = String(formData.get('next') ?? url.searchParams.get('next') ?? '/admin/dashboard');
+		const nextParam = String(
+			formData.get('next') ?? url.searchParams.get('next') ?? '/admin/dashboard'
+		);
 
 		const parsed = loginSchema.safeParse({
 			email: rawEmail,
@@ -65,6 +66,26 @@ export const actions: Actions = {
 			.select('role')
 			.eq('id', authData.user.id)
 			.maybeSingle();
+
+		if (profileError && isMissingRelationError(profileError)) {
+			await locals.supabase.auth.signOut();
+			return fail(503, {
+				error:
+					'Tabel database CMS (public.profiles) belum dibuat di Supabase. Jalankan file SQL supabase/setup_all_in_one.sql di Supabase SQL Editor terlebih dahulu.',
+				fieldErrors: {} as Record<string, string>,
+				email: parsed.data.email
+			});
+		}
+
+		if (profileError && profileError.code === '42501') {
+			await locals.supabase.auth.signOut();
+			return fail(503, {
+				error:
+					'Izin akses tabel Supabase (GRANT SELECT/INSERT/UPDATE/DELETE untuk role anon & authenticated) belum diterapkan. Jalankan perintah GRANT di Supabase SQL Editor.',
+				fieldErrors: {} as Record<string, string>,
+				email: parsed.data.email
+			});
+		}
 
 		if (profileError || !profile || (profile as { role: string }).role !== 'admin') {
 			await locals.supabase.auth.signOut();

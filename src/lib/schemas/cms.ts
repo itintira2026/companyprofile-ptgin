@@ -68,11 +68,7 @@ export const branchSchema = z.object({
 		.refine((v) => v === null || (!Number.isNaN(v) && v >= -180 && v <= 180), {
 			message: 'Longitude harus berada di antara -180 dan 180.'
 		}),
-	maps_url: z
-		.string()
-		.trim()
-		.url('Tautan Google Maps harus berupa URL yang valid.')
-		.max(500),
+	maps_url: z.string().trim().url('Tautan Google Maps harus berupa URL yang valid.').max(500),
 	phone: z.string().trim().min(6, 'Nomor telepon minimal 6 digit.').max(30),
 	whatsapp: z
 		.string()
@@ -107,7 +103,8 @@ export const companyProfileSchema = z.object({
 	vision: z.string().trim().min(10, 'Visi perusahaan wajib diisi.').max(1000),
 	missions: z.array(z.string().trim().min(3)).min(1, 'Minimal 1 misi harus diisi.'),
 	about_image_url: optionalUrl,
-	about_video_url: optionalUrl
+	about_video_url: optionalUrl,
+	org_chart_image_url: optionalUrl
 });
 
 export const milestoneSchema = z.object({
@@ -209,7 +206,11 @@ export const simulationConfigSchema = z
 
 export const simulationPublicInputSchema = z.object({
 	category: z.enum(['elektronik', 'kendaraan']),
-	itemName: z.string().trim().min(2, 'Sebutkan merek/tipe barang yang akan disimulasikan.').max(140),
+	itemName: z
+		.string()
+		.trim()
+		.min(2, 'Sebutkan merek/tipe barang yang akan disimulasikan.')
+		.max(140),
 	estimatedValue: z.coerce
 		.number({ message: 'Masukkan estimasi nilai pasar barang dalam angka.' })
 		.positive('Estimasi nilai barang harus lebih dari 0.'),
@@ -251,6 +252,21 @@ export const seoMetadataSchema = z.object({
 	description: z.string().trim().min(10, 'SEO Description minimal 10 karakter.').max(320),
 	og_image_url: optionalUrl,
 	canonical_path: optionalTrimmedString(160)
+});
+
+export const faqSchema = z.object({
+	id: optionalTrimmedString(80),
+	question: z.string().trim().min(5, 'Pertanyaan minimal 5 karakter.').max(300),
+	answer: z.string().trim().min(10, 'Jawaban minimal 10 karakter.').max(3000),
+	sort_order: z.coerce.number().int().min(0).max(999).default(0),
+	is_published: z.boolean().default(true)
+});
+
+export const testimonialPublicSchema = z.object({
+	author_name: z.string().trim().min(2, 'Nama lengkap minimal 2 karakter.').max(100),
+	role_or_branch: optionalTrimmedString(120),
+	rating: z.coerce.number().int().min(1, 'Rating minimal 1.').max(5, 'Rating maksimal 5.').default(5),
+	message: z.string().trim().min(10, 'Pesan testimoni minimal 10 karakter.').max(1000)
 });
 
 export function validateMediaFile(file: File | null | undefined): {

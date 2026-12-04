@@ -7,7 +7,10 @@
 	<meta name="description" content="Berita yang diminta belum dipublikasikan oleh GIN." />
 </svelte:head>
 
-<section class="gin-container flex min-h-[55vh] flex-col items-start justify-center py-16" aria-labelledby="page-title">
+<section
+	class="gin-container flex min-h-[55vh] flex-col items-start justify-center py-16"
+	aria-labelledby="page-title"
+>
 	<p class="text-xs font-bold tracking-[0.14em] text-[#1e6b50] uppercase">
 		{page.status} — Tidak ditemukan
 	</p>

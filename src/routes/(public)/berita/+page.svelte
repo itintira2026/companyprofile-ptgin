@@ -10,7 +10,7 @@
 	let { data }: PageProps = $props();
 
 	let featured = $derived(
-		data.page === 1 && !data.searchQuery && !data.activeCategory ? data.articles[0] ?? null : null
+		data.page === 1 && !data.searchQuery && !data.activeCategory ? (data.articles[0] ?? null) : null
 	);
 	let remainingArticles = $derived(featured ? data.articles.slice(1) : data.articles);
 
@@ -42,7 +42,9 @@
 	jsonLd={[breadcrumbJsonLd]}
 />
 
-<section class="border-b border-[#171b19]/8 bg-gradient-to-b from-[#f6f8f7] to-white py-12 lg:py-16">
+<section
+	class="border-b border-[#171b19]/8 bg-gradient-to-b from-[#f6f8f7] to-white py-12 lg:py-16"
+>
 	<div class="gin-container">
 		<SectionEyebrow label="Berita GIN" />
 		<h1 class="mt-3 text-3xl font-bold tracking-tight text-[#171b19] sm:text-5xl">
@@ -54,8 +56,14 @@
 		</p>
 
 		{#if data.articles.length > 0 || data.searchQuery || data.activeCategory}
-			<form method="GET" action="/berita" class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-				<div class="flex flex-1 items-center gap-2.5 rounded-full border border-[#171b19]/15 bg-white px-4 py-2.5 focus-within:border-[#1e6b50]">
+			<form
+				method="GET"
+				action="/berita"
+				class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
+			>
+				<div
+					class="flex flex-1 items-center gap-2.5 rounded-full border border-[#171b19]/15 bg-white px-4 py-2.5 focus-within:border-[#1e6b50]"
+				>
 					<Search class="h-4 w-4 text-[#1e6b50]" />
 					<input
 						type="search"
@@ -89,7 +97,8 @@
 					{#each data.categories as cat (cat.id)}
 						<a
 							href={`/berita?kategori=${cat.slug}`}
-							class="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors {data.activeCategory === cat.slug
+							class="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors {data.activeCategory ===
+							cat.slug
 								? 'border-[#1e6b50] bg-[#1e6b50] text-white'
 								: 'border-[#171b19]/12 bg-white text-[#58635e] hover:border-[#1e6b50]'}"
 						>
@@ -123,8 +132,13 @@
 			</div>
 		{:else}
 			{#if featured}
-				<article class="mb-10 grid overflow-hidden rounded-3xl border border-[#171b19]/10 bg-white shadow-[0_18px_46px_rgba(23,27,25,0.06)] lg:grid-cols-12">
-					<a href={`/berita/${featured.slug}`} class="block overflow-hidden bg-[#eef5f2] lg:col-span-6">
+				<article
+					class="mb-10 grid overflow-hidden rounded-3xl border border-[#171b19]/10 bg-white shadow-[0_18px_46px_rgba(23,27,25,0.06)] lg:grid-cols-12"
+				>
+					<a
+						href={`/berita/${featured.slug}`}
+						class="block overflow-hidden bg-[#eef5f2] lg:col-span-6"
+					>
 						{#if featured.featured_image_url}
 							<img
 								src={featured.featured_image_url}
@@ -180,7 +194,10 @@
 			{/if}
 
 			{#if data.totalPages > 1}
-				<nav class="mt-10 flex items-center justify-center gap-2" aria-label="Navigasi halaman berita">
+				<nav
+					class="mt-10 flex items-center justify-center gap-2"
+					aria-label="Navigasi halaman berita"
+				>
 					{#if data.page > 1}
 						<a
 							href={buildPageUrl(data.page - 1)}

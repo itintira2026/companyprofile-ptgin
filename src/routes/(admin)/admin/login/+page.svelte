@@ -12,7 +12,9 @@
 </svelte:head>
 
 <div class="flex min-h-screen flex-col items-center justify-center bg-[#f6f8f7] px-4 py-12">
-	<div class="w-full max-w-md rounded-3xl border border-[#171b19]/10 bg-white p-7 shadow-[0_24px_60px_rgba(23,27,25,0.08)] sm:p-9">
+	<div
+		class="w-full max-w-md rounded-3xl border border-[#171b19]/10 bg-white p-7 shadow-[0_24px_60px_rgba(23,27,25,0.08)] sm:p-9"
+	>
 		<div class="flex flex-col items-center text-center">
 			<img
 				src="/logointira.png"
@@ -22,12 +24,8 @@
 			<p class="mt-3 text-xs font-bold tracking-[0.16em] text-[#1e6b50] uppercase">
 				GADAI INTIRA NUSANTARA
 			</p>
-			<h1 class="mt-1.5 text-2xl font-bold tracking-tight text-[#171b19]">
-				Masuk ke Admin CMS
-			</h1>
-			<p class="mt-1 text-xs text-[#58635e]">
-				Khusus administrator resmi yang terdaftar.
-			</p>
+			<h1 class="mt-1.5 text-2xl font-bold tracking-tight text-[#171b19]">Masuk ke Admin CMS</h1>
+			<p class="mt-1 text-xs text-[#58635e]">Khusus administrator resmi yang terdaftar.</p>
 		</div>
 
 		{#if form?.error || data.initialError}
@@ -64,7 +62,9 @@
 					Email Administrator
 				</label>
 				<div class="relative">
-					<Mail class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#58635e]" />
+					<Mail
+						class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#58635e]"
+					/>
 					<input
 						id="admin-email"
 						name="email"
@@ -86,7 +86,9 @@
 					Kata Sandi
 				</label>
 				<div class="relative">
-					<Lock class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#58635e]" />
+					<Lock
+						class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#58635e]"
+					/>
 					<input
 						id="admin-password"
 						name="password"

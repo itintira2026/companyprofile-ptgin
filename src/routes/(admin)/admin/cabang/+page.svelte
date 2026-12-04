@@ -224,27 +224,31 @@
 				</div>
 
 				<div>
-					<label for="b-lat" class="mb-1 block text-xs font-semibold">Latitude (Opsional)</label>
+					<label for="b-lat" class="mb-1 block text-xs font-semibold">Latitude (Pin Peta)</label>
 					<input
 						id="b-lat"
 						name="latitude"
 						type="number"
 						step="any"
+						placeholder="-3.3198734"
 						bind:value={editingBranch.latitude}
 						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
 					/>
+					<p class="mt-1 text-[11px] text-[#58635e]">Dipakai untuk posisi pin pada peta beranda.</p>
 				</div>
 
 				<div>
-					<label for="b-lng" class="mb-1 block text-xs font-semibold">Longitude (Opsional)</label>
+					<label for="b-lng" class="mb-1 block text-xs font-semibold">Longitude (Pin Peta)</label>
 					<input
 						id="b-lng"
 						name="longitude"
 						type="number"
 						step="any"
+						placeholder="114.6220278"
 						bind:value={editingBranch.longitude}
 						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
 					/>
+					<p class="mt-1 text-[11px] text-[#58635e]">Contoh Banjarmasin: 114.58 - 114.63.</p>
 				</div>
 
 				<div>
@@ -307,7 +311,9 @@
 						oninput={() => (previewUrl = editingBranch?.image_url || '')}
 						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
 					/>
-					<label class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#1e6b50]/25 bg-[#eef5f2] px-3 py-2 text-xs font-semibold text-[#1e6b50] hover:bg-[#1e6b50] hover:text-white">
+					<label
+						class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#1e6b50]/25 bg-[#eef5f2] px-3 py-2 text-xs font-semibold text-[#1e6b50] hover:bg-[#1e6b50] hover:text-white"
+					>
 						<Upload class="h-3.5 w-3.5" />
 						<span>Atau Unggah Foto Baru (JPG/PNG/WebP, maks 5MB)</span>
 						<input
@@ -351,7 +357,9 @@
 	{/if}
 
 	<!-- Filter bar -->
-	<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#171b19]/10 bg-white p-4">
+	<div
+		class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#171b19]/10 bg-white p-4"
+	>
 		<div class="flex flex-1 items-center gap-2 rounded-xl border border-[#171b19]/12 px-3 py-2">
 			<Search class="h-4 w-4 text-[#58635e]" />
 			<input
@@ -362,11 +370,7 @@
 			/>
 		</div>
 		<div class="flex gap-1.5">
-			{#each [
-				{ id: 'all', label: 'Semua' },
-				{ id: 'published', label: 'Publik' },
-				{ id: 'draft', label: 'Draf' }
-			] as tab (tab.id)}
+			{#each [{ id: 'all', label: 'Semua' }, { id: 'published', label: 'Publik' }, { id: 'draft', label: 'Draf' }] as tab (tab.id)}
 				<button
 					type="button"
 					onclick={() => (statusFilter = tab.id as 'all' | 'published' | 'draft')}
@@ -418,6 +422,13 @@
 								<td class="px-4 py-3 text-xs text-[#58635e]">
 									<p class="font-medium text-[#171b19]">{branch.city}</p>
 									<p>{branch.address || 'Alamat belum diisi'}</p>
+									<p class="mt-0.5 font-mono text-[11px] text-[#1e6b50]">
+										{#if branch.latitude != null && branch.longitude != null}
+											{branch.latitude.toFixed(5)}, {branch.longitude.toFixed(5)}
+										{:else}
+											<span class="text-amber-700">Koordinat peta belum diisi</span>
+										{/if}
+									</p>
 								</td>
 								<td class="px-4 py-3 text-xs text-[#58635e]">
 									<p>{branch.phone}</p>

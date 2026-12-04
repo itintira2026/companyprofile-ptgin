@@ -53,6 +53,18 @@ export const actions: Actions = {
 			aboutImageUrl = uploaded.media.public_url;
 		}
 
+		let orgChartImageUrl = String(formData.get('org_chart_image_url') ?? '').trim();
+		const orgChartFile = formData.get('org_chart_image_file');
+		if (orgChartFile instanceof File && orgChartFile.size > 0) {
+			const uploaded = await uploadMediaToStorage(supabase, orgChartFile, 'org-chart', user.id);
+			if (!uploaded.ok || !uploaded.media) {
+				return fail(400, {
+					error: uploaded.error || 'Gagal mengunggah gambar diagram struktur organisasi.'
+				});
+			}
+			orgChartImageUrl = uploaded.media.public_url;
+		}
+
 		const missionsRaw = String(formData.get('missions_text') ?? '')
 			.split(/\r?\n/)
 			.map((m) => m.trim())
@@ -70,7 +82,8 @@ export const actions: Actions = {
 			vision: String(formData.get('vision') ?? ''),
 			missions: missionsRaw,
 			about_image_url: aboutImageUrl,
-			about_video_url: String(formData.get('about_video_url') ?? '')
+			about_video_url: String(formData.get('about_video_url') ?? ''),
+			org_chart_image_url: orgChartImageUrl
 		});
 
 		if (!parsed.success) {

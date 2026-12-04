@@ -35,7 +35,8 @@
 			<div class="flex items-start justify-between gap-4">
 				<div class="flex items-center gap-3">
 					<div
-						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {variant === 'danger'
+						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {variant ===
+						'danger'
 							? 'bg-red-50 text-red-700'
 							: 'bg-[#f5efe2] text-[#8c6b2d]'}"
 					>
@@ -70,7 +71,8 @@
 				<button
 					type="button"
 					onclick={onConfirm}
-					class="rounded-xl px-4 py-2 text-xs font-semibold text-white transition-colors {variant === 'danger'
+					class="rounded-xl px-4 py-2 text-xs font-semibold text-white transition-colors {variant ===
+					'danger'
 						? 'bg-red-700 hover:bg-red-800'
 						: 'bg-[#1e6b50] hover:bg-[#15513c]'}"
 				>

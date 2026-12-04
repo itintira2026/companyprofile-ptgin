@@ -116,3 +116,112 @@ export function createHeroEntrance(container: HTMLElement): () => void {
 		ctx.revert();
 	};
 }
+
+export function createHeroToSection2Parallax(container: HTMLElement): () => void {
+	if (typeof window === 'undefined' || prefersReducedMotion()) {
+		return () => {};
+	}
+
+	if (!scrollTriggerRegistered) {
+		gsap.registerPlugin(ScrollTrigger);
+		scrollTriggerRegistered = true;
+	}
+
+	const ctx = gsap.context(() => {
+		const heroSection = container.querySelector<HTMLElement>('#beranda');
+		const gaspolSection = container.querySelector<HTMLElement>('#gaspol');
+
+		if (heroSection) {
+			const heroBg = heroSection.querySelector<HTMLElement>('[data-parallax-hero-bg]');
+			const heroCopy = heroSection.querySelector<HTMLElement>('[data-parallax-hero-copy]');
+			const heroVisual = heroSection.querySelector<HTMLElement>('[data-parallax-hero-visual]');
+
+			const heroScrollTrigger = {
+				trigger: heroSection,
+				start: 'top top',
+				end: 'bottom top',
+				scrub: 0.55
+			};
+
+			if (heroBg) {
+				gsap.to(heroBg, {
+					y: -90,
+					ease: 'none',
+					scrollTrigger: heroScrollTrigger
+				});
+			}
+
+			if (heroCopy) {
+				gsap.to(heroCopy, {
+					y: -44,
+					opacity: 0.72,
+					ease: 'none',
+					scrollTrigger: heroScrollTrigger
+				});
+			}
+
+			if (heroVisual) {
+				gsap.to(heroVisual, {
+					y: -76,
+					scale: 0.95,
+					ease: 'none',
+					scrollTrigger: heroScrollTrigger
+				});
+			}
+		}
+
+		if (gaspolSection) {
+			const section2Card = gaspolSection.querySelector<HTMLElement>('[data-parallax-section2]');
+			const s2Left = gaspolSection.querySelector<HTMLElement>('[data-parallax-s2-left]');
+			const s2Right = gaspolSection.querySelector<HTMLElement>('[data-parallax-s2-right]');
+
+			const s2ScrollTrigger = {
+				trigger: gaspolSection,
+				start: 'top 98%',
+				end: 'top 25%',
+				scrub: 0.55
+			};
+
+			if (section2Card) {
+				gsap.fromTo(
+					section2Card,
+					{ y: 84, scale: 0.95 },
+					{
+						y: 0,
+						scale: 1,
+						ease: 'none',
+						scrollTrigger: s2ScrollTrigger
+					}
+				);
+			}
+
+			if (s2Left) {
+				gsap.fromTo(
+					s2Left,
+					{ y: 36 },
+					{
+						y: 0,
+						ease: 'none',
+						scrollTrigger: s2ScrollTrigger
+					}
+				);
+			}
+
+			if (s2Right) {
+				gsap.fromTo(
+					s2Right,
+					{ y: 44 },
+					{
+						y: 0,
+						ease: 'none',
+						scrollTrigger: s2ScrollTrigger
+					}
+				);
+			}
+		}
+	}, container);
+
+	return () => {
+		ctx.revert();
+	};
+}

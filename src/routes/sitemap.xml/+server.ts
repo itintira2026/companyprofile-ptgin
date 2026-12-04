@@ -5,6 +5,8 @@ import { SITE_ORIGIN } from '#lib/utils/seo.js';
 export const GET: RequestHandler = async ({ locals }) => {
 	const staticRoutes = [
 		{ path: '/', priority: '1.0', changefreq: 'weekly' },
+		{ path: '/produk/gadai-elektronik', priority: '0.9', changefreq: 'monthly' },
+		{ path: '/produk/gadai-bpkb-kendaraan', priority: '0.9', changefreq: 'monthly' },
 		{ path: '/cabang', priority: '0.9', changefreq: 'weekly' },
 		{ path: '/tentang-kami', priority: '0.8', changefreq: 'monthly' },
 		{ path: '/berita', priority: '0.8', changefreq: 'daily' },

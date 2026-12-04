@@ -41,7 +41,8 @@ export const actions: Actions = {
 		const rawShortName = String(formData.get('short_name') ?? '').trim();
 		const rawSlug = String(formData.get('slug') ?? '').trim() || slugify(rawShortName || rawName);
 		const rawPhone = String(formData.get('phone') ?? '').trim();
-		const rawWhatsapp = String(formData.get('whatsapp') ?? '').trim() || normalizeWhatsApp(rawPhone);
+		const rawWhatsapp =
+			String(formData.get('whatsapp') ?? '').trim() || normalizeWhatsApp(rawPhone);
 
 		const parsed = branchSchema.safeParse({
 			id: String(formData.get('id') ?? ''),

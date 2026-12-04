@@ -140,7 +140,9 @@
 				<ul class="mt-3 space-y-2.5 text-xs text-[#58635e]">
 					<li class="flex items-center gap-2">
 						<CheckCircle2 class="h-4 w-4 shrink-0 text-[#1e6b50]" />
-						<span>Database CMS: {data.stats.dbReady ? 'Terhubung & siap' : 'Menunggu migrasi'}</span>
+						<span>
+							Database CMS: {data.stats.dbReady ? 'Terhubung & siap' : 'Menunggu migrasi'}
+						</span>
 					</li>
 					<li class="flex items-center gap-2">
 						<CheckCircle2 class="h-4 w-4 shrink-0 text-[#1e6b50]" />
@@ -168,7 +170,9 @@
 			</div>
 
 			{#if data.stats.recentLogs.length === 0}
-				<div class="mt-6 rounded-xl border border-dashed border-[#171b19]/15 p-8 text-center text-xs text-[#58635e]">
+				<div
+					class="mt-6 rounded-xl border border-dashed border-[#171b19]/15 p-8 text-center text-xs text-[#58635e]"
+				>
 					Belum ada catatan aktivitas CMS. Perubahan data cabang, berita, simulasi, atau pengaturan
 					akan tercatat otomatis di sini.
 				</div>

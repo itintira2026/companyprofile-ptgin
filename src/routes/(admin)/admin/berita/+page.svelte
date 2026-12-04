@@ -57,7 +57,9 @@
 <div class="space-y-6">
 	<div class="flex flex-wrap items-center justify-between gap-4">
 		<div>
-			<h1 class="text-2xl font-bold tracking-tight text-[#171b19]">Manajemen Berita &amp; Artikel</h1>
+			<h1 class="text-2xl font-bold tracking-tight text-[#171b19]">
+				Manajemen Berita &amp; Artikel
+			</h1>
 			<p class="mt-1 text-sm text-[#58635e]">
 				Tulis, sunting, jadwalkan, atau publikasikan artikel resmi Gadai Intira Nusantara.
 			</p>
@@ -99,11 +101,22 @@
 		>
 			<div class="min-w-[200px] flex-1">
 				<label for="cat-name" class="mb-1 block text-xs font-semibold">Nama Kategori</label>
-				<input id="cat-name" name="name" type="text" required class="w-full rounded-xl border border-[#171b19]/15 text-sm" />
+				<input
+					id="cat-name"
+					name="name"
+					type="text"
+					required
+					class="w-full rounded-xl border border-[#171b19]/15 text-sm"
+				/>
 			</div>
 			<div class="min-w-[180px] flex-1">
 				<label for="cat-slug" class="mb-1 block text-xs font-semibold">Slug (opsional)</label>
-				<input id="cat-slug" name="slug" type="text" class="w-full rounded-xl border border-[#171b19]/15 text-sm" />
+				<input
+					id="cat-slug"
+					name="slug"
+					type="text"
+					class="w-full rounded-xl border border-[#171b19]/15 text-sm"
+				/>
 			</div>
 			<button
 				type="submit"
@@ -225,15 +238,16 @@
 				</div>
 
 				<div class="sm:col-span-2">
-					<label for="art-excerpt" class="mb-1 block text-xs font-semibold">Ringkasan (Excerpt)</label>
+					<label for="art-excerpt" class="mb-1 block text-xs font-semibold">
+						Ringkasan (Excerpt)
+					</label>
 					<textarea
 						id="art-excerpt"
 						name="excerpt"
 						rows="2"
 						required
 						bind:value={editingArticle.excerpt}
-						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
-					></textarea>
+						class="w-full rounded-xl border border-[#171b19]/15 text-sm"></textarea>
 				</div>
 
 				<div class="sm:col-span-2">
@@ -246,8 +260,7 @@
 						rows="8"
 						required
 						bind:value={editingArticle.content}
-						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
-					></textarea>
+						class="w-full rounded-xl border border-[#171b19]/15 text-sm"></textarea>
 				</div>
 
 				<div class="sm:col-span-2">
@@ -259,7 +272,9 @@
 						bind:value={editingArticle.featured_image_url}
 						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
 					/>
-					<label class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#1e6b50]/25 bg-[#eef5f2] px-3 py-2 text-xs font-semibold text-[#1e6b50]">
+					<label
+						class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#1e6b50]/25 bg-[#eef5f2] px-3 py-2 text-xs font-semibold text-[#1e6b50]"
+					>
 						<Upload class="h-3.5 w-3.5" />
 						<span>Atau Unggah Gambar Utama (maks 5MB)</span>
 						<input type="file" name="featured_image_file" accept="image/*" class="sr-only" />
@@ -267,7 +282,9 @@
 				</div>
 
 				<div>
-					<label for="art-seo-title" class="mb-1 block text-xs font-semibold">SEO Title (Opsional)</label>
+					<label for="art-seo-title" class="mb-1 block text-xs font-semibold">
+						SEO Title (Opsional)
+					</label>
 					<input
 						id="art-seo-title"
 						name="seo_title"
@@ -278,7 +295,9 @@
 				</div>
 
 				<div>
-					<label for="art-seo-desc" class="mb-1 block text-xs font-semibold">SEO Description (Opsional)</label>
+					<label for="art-seo-desc" class="mb-1 block text-xs font-semibold">
+						SEO Description (Opsional)
+					</label>
 					<input
 						id="art-seo-desc"
 						name="seo_description"
@@ -308,7 +327,9 @@
 	{/if}
 
 	<!-- Filter bar -->
-	<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#171b19]/10 bg-white p-4">
+	<div
+		class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#171b19]/10 bg-white p-4"
+	>
 		<div class="flex flex-1 items-center gap-2 rounded-xl border border-[#171b19]/12 px-3 py-2">
 			<Search class="h-4 w-4 text-[#58635e]" />
 			<input
@@ -319,11 +340,7 @@
 			/>
 		</div>
 		<div class="flex gap-1.5">
-			{#each [
-				{ id: 'all', label: 'Semua' },
-				{ id: 'published', label: 'Terbit' },
-				{ id: 'draft', label: 'Draf' }
-			] as tab (tab.id)}
+			{#each [{ id: 'all', label: 'Semua' }, { id: 'published', label: 'Terbit' }, { id: 'draft', label: 'Draf' }] as tab (tab.id)}
 				<button
 					type="button"
 					onclick={() => (statusFilter = tab.id as 'all' | 'published' | 'draft')}
@@ -371,7 +388,8 @@
 								</td>
 								<td class="px-4 py-3">
 									<span
-										class="rounded-full px-2.5 py-1 text-[11px] font-semibold {article.status === 'published'
+										class="rounded-full px-2.5 py-1 text-[11px] font-semibold {article.status ===
+										'published'
 											? 'bg-[#eef5f2] text-[#1e6b50]'
 											: 'bg-[#f5efe2] text-[#8c6b2d]'}"
 									>

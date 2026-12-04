@@ -43,6 +43,7 @@ export interface CompanyProfileRecord {
 	missions: string[];
 	about_image_url: string | null;
 	about_video_url: string | null;
+	org_chart_image_url?: string | null;
 	updated_at?: string;
 }
 
@@ -191,4 +192,25 @@ export interface AuditLogRecord {
 	summary: string;
 	metadata: Record<string, unknown> | null;
 	created_at: string;
+}
+
+export interface FaqRecord {
+	id: string;
+	question: string;
+	answer: string;
+	sort_order: number;
+	is_published: boolean;
+	created_at?: string;
+	updated_at?: string;
+}
+
+export interface TestimonialRecord {
+	id: string;
+	author_name: string;
+	role_or_branch: string | null;
+	rating: number;
+	message: string;
+	is_published: boolean;
+	created_at?: string;
+	updated_at?: string;
 }

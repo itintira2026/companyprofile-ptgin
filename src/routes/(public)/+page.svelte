@@ -3,16 +3,20 @@
 	import type { PageProps } from './$types';
 	import AboutSection from '#lib/components/sections/AboutSection.svelte';
 	import BranchLocatorSection from '#lib/components/sections/BranchLocatorSection.svelte';
-	import ContactSection from '#lib/components/sections/ContactSection.svelte';
+	import FaqSection from '#lib/components/sections/FaqSection.svelte';
 	import GaspolSection from '#lib/components/sections/GaspolSection.svelte';
 	import HeroSection from '#lib/components/sections/HeroSection.svelte';
-	import LatestNewsSection from '#lib/components/sections/LatestNewsSection.svelte';
 	import ServicesSection from '#lib/components/sections/ServicesSection.svelte';
+	import TestimonialSection from '#lib/components/sections/TestimonialSection.svelte';
 	import SeoHead from '#lib/components/ui/SeoHead.svelte';
-	import { createHeroEntrance, createScrollReveal } from '#lib/utils/motion.js';
+	import {
+		createHeroEntrance,
+		createHeroToSection2Parallax,
+		createScrollReveal
+	} from '#lib/utils/motion.js';
 	import { buildOrganizationJsonLd } from '#lib/utils/seo.js';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	let pageContainer = $state<HTMLDivElement | null>(null);
 
@@ -20,9 +24,11 @@
 		if (!pageContainer) return;
 		const cleanHero = createHeroEntrance(pageContainer);
 		const cleanReveal = createScrollReveal(pageContainer);
+		const cleanParallax = createHeroToSection2Parallax(pageContainer);
 		return () => {
 			cleanHero();
 			cleanReveal();
+			cleanParallax();
 		};
 	});
 
@@ -48,19 +54,17 @@
 
 <div bind:this={pageContainer}>
 	<HeroSection
-		branchCount={data.branches.length}
+		branches={data.branches}
 		serviceRegion={data.siteSettings.service_region}
 	/>
 	<GaspolSection settings={data.siteSettings} />
 	<AboutSection profile={data.companyProfile} primaryValue={data.primaryValue} />
 	<ServicesSection services={data.services} />
-	<BranchLocatorSection
+	<BranchLocatorSection branches={data.branches} serviceRegion={data.siteSettings.service_region} />
+	<TestimonialSection
+		testimonials={data.testimonials}
 		branches={data.branches}
-		serviceRegion={data.siteSettings.service_region}
+		{form}
 	/>
-	<LatestNewsSection articles={data.articles} />
-	<ContactSection
-		settings={data.siteSettings}
-		primaryBranch={data.branches[0] ?? null}
-	/>
+	<FaqSection faqs={data.faqs} />
 </div>

@@ -44,9 +44,7 @@
 	<div class="flex flex-1 flex-col p-6">
 		<div class="mb-3 flex flex-wrap items-center gap-2.5 text-xs">
 			{#if article.category?.name}
-				<span
-					class="rounded-full bg-[#eef5f2] px-2.5 py-1 font-semibold text-[#1e6b50]"
-				>
+				<span class="rounded-full bg-[#eef5f2] px-2.5 py-1 font-semibold text-[#1e6b50]">
 					{article.category.name}
 				</span>
 			{/if}
@@ -61,7 +59,9 @@
 			{/if}
 		</div>
 
-		<h3 class="mb-2.5 text-lg leading-snug font-semibold tracking-tight text-[#171b19] transition-colors group-hover:text-[#1e6b50]">
+		<h3
+			class="mb-2.5 text-lg leading-snug font-semibold tracking-tight text-[#171b19] transition-colors group-hover:text-[#1e6b50]"
+		>
 			<a href={`/berita/${article.slug}`} class="focus-visible:outline-none">
 				{article.title}
 			</a>

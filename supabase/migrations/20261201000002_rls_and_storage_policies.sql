@@ -199,3 +199,41 @@ create policy "gin_media_admin_update" on storage.objects
 drop policy if exists "gin_media_admin_delete" on storage.objects;
 create policy "gin_media_admin_delete" on storage.objects
 	for delete using (bucket_id = 'gin-media' and public.is_admin());
+
+-- Explicit table & schema privileges for anon & authenticated (protected by RLS policies above)
+grant usage on schema public to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
+grant select on
+	public.branches,
+	public.company_profiles,
+	public.company_milestones,
+	public.company_values,
+	public.organization_units,
+	public.management,
+	public.services,
+	public.categories,
+	public.articles,
+	public.simulation_configs,
+	public.media,
+	public.site_settings,
+	public.seo_metadata
+to anon;
+
+grant select, update on public.profiles to authenticated;
+grant select, insert on public.audit_logs to authenticated;
+grant select, insert, update, delete on
+	public.branches,
+	public.company_profiles,
+	public.company_milestones,
+	public.company_values,
+	public.organization_units,
+	public.management,
+	public.services,
+	public.categories,
+	public.articles,
+	public.simulation_configs,
+	public.media,
+	public.site_settings,
+	public.seo_metadata
+to authenticated;

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { Trash2 } from '@lucide/svelte';
 	import type { PageProps } from './$types';
 	import ToastBanner from '#lib/components/admin/ToastBanner.svelte';
+	import SocialBrandIcon from '#lib/components/ui/SocialBrandIcon.svelte';
 
 	let { data, form }: PageProps = $props();
 
@@ -16,6 +18,45 @@
 			canonical_path: selectedRoute
 		}
 	);
+
+	let socialFields = $derived([
+		{
+			platform: 'whatsapp' as const,
+			field: 'cs_whatsapp' as const,
+			label: 'WhatsApp',
+			type: 'text',
+			placeholder: '628134155332 atau https://wa.me/628134155332',
+			helper: 'Nomor diawali 628... atau URL penuh https://wa.me/...',
+			value: data.settings.cs_whatsapp ?? ''
+		},
+		{
+			platform: 'instagram' as const,
+			field: 'instagram_url' as const,
+			label: 'Instagram',
+			type: 'url',
+			placeholder: 'https://instagram.com/gadai_intirabjm',
+			helper: 'URL lengkap profil Instagram resmi GIN',
+			value: data.settings.instagram_url ?? ''
+		},
+		{
+			platform: 'email' as const,
+			field: 'cs_email' as const,
+			label: 'Email',
+			type: 'email',
+			placeholder: 'info@gadaiintira.web.id',
+			helper: 'Alamat email resmi yang dibuka dengan mailto:',
+			value: data.settings.cs_email ?? ''
+		},
+		{
+			platform: 'facebook' as const,
+			field: 'facebook_url' as const,
+			label: 'Facebook',
+			type: 'url',
+			placeholder: 'https://facebook.com/gadaiintiranusantara',
+			helper: 'URL lengkap halaman Facebook resmi GIN',
+			value: data.settings.facebook_url ?? ''
+		}
+	]);
 </script>
 
 <svelte:head>
@@ -100,26 +141,6 @@
 					/>
 				</div>
 				<div>
-					<label for="st-wa" class="mb-1 block text-xs font-semibold">WhatsApp CS Resmi (628...)</label>
-					<input
-						id="st-wa"
-						name="cs_whatsapp"
-						type="text"
-						value={data.settings.cs_whatsapp ?? ''}
-						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
-					/>
-				</div>
-				<div>
-					<label for="st-email" class="mb-1 block text-xs font-semibold">Email Resmi</label>
-					<input
-						id="st-email"
-						name="cs_email"
-						type="email"
-						value={data.settings.cs_email ?? ''}
-						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
-					/>
-				</div>
-				<div>
 					<label for="st-addr" class="mb-1 block text-xs font-semibold">Alamat Kantor Pusat</label>
 					<input
 						id="st-addr"
@@ -130,15 +151,20 @@
 					/>
 				</div>
 				<div>
-					<label for="st-play" class="mb-1 block text-xs font-semibold">URL Google Play GASPOL</label>
+					<label for="st-play" class="mb-1 block text-xs font-semibold">
+						Link / Route Google Play GASPOL
+					</label>
 					<input
 						id="st-play"
 						name="gaspol_playstore_url"
-						type="url"
+						type="text"
 						value={data.settings.gaspol_playstore_url ?? ''}
-						placeholder="https://play.google.com/store/apps/..."
+						placeholder="https://play.google.com/store/apps/... atau /simulasi"
 						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
 					/>
+					<p class="mt-1 text-[11px] text-[#58635e]">
+						Bisa diisi URL penuh Google Play atau route internal (mis. <code class="font-mono">/simulasi</code>).
+					</p>
 				</div>
 				<div>
 					<label for="st-app" class="mb-1 block text-xs font-semibold">URL App Store GASPOL</label>
@@ -148,26 +174,6 @@
 						type="url"
 						value={data.settings.gaspol_appstore_url ?? ''}
 						placeholder="https://apps.apple.com/..."
-						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
-					/>
-				</div>
-				<div>
-					<label for="st-ig" class="mb-1 block text-xs font-semibold">URL Instagram</label>
-					<input
-						id="st-ig"
-						name="instagram_url"
-						type="url"
-						value={data.settings.instagram_url ?? ''}
-						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
-					/>
-				</div>
-				<div>
-					<label for="st-fb" class="mb-1 block text-xs font-semibold">URL Facebook</label>
-					<input
-						id="st-fb"
-						name="facebook_url"
-						type="url"
-						value={data.settings.facebook_url ?? ''}
 						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
 					/>
 				</div>
@@ -227,7 +233,8 @@
 					rows="3"
 					required
 					class="w-full rounded-xl border border-[#171b19]/15 text-sm"
-				>{activeSeo.description}</textarea>
+					>{activeSeo.description}</textarea
+				>
 			</div>
 
 			<div>
@@ -249,4 +256,102 @@
 			</button>
 		</form>
 	</div>
+
+	<!-- Social Icon Footer CRUD -->
+	<form
+		method="POST"
+		action="?/saveSocials"
+		use:enhance
+		class="space-y-5 rounded-2xl border border-[#171b19]/10 bg-white p-6"
+	>
+		<input type="hidden" name="id" value={data.settings.id} />
+
+		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+			<div>
+				<h2 class="text-lg font-bold text-[#171b19]">Social Icon Footer</h2>
+				<p class="mt-0.5 text-xs text-[#58635e]">
+					Kelola tautan WhatsApp, Instagram, Email, dan Facebook yang tampil dengan ikon brand resmi di footer website.
+				</p>
+			</div>
+
+			<div class="flex items-center gap-2 rounded-xl bg-[#0f3528] px-3.5 py-2">
+				<span class="mr-1 text-[11px] font-medium text-white/70">Preview:</span>
+				{#each socialFields as item (item.field)}
+					<span
+						title={item.label}
+						class="inline-flex h-7 w-7 items-center justify-center transition-opacity {item.value
+							? 'opacity-100'
+							: 'opacity-30 grayscale'}"
+					>
+						<SocialBrandIcon platform={item.platform} class="h-full w-full" />
+					</span>
+				{/each}
+			</div>
+		</div>
+
+		<div class="grid gap-4 sm:grid-cols-2">
+			{#each socialFields as item (item.field)}
+				<div class="rounded-xl border border-[#171b19]/10 bg-[#f9fbfa] p-4">
+					<div class="mb-2 flex items-center justify-between gap-2">
+						<label
+							for={`social-${item.field}`}
+							class="inline-flex items-center gap-2 text-xs font-bold text-[#171b19]"
+						>
+							<span class="inline-flex h-5 w-5 items-center justify-center">
+								<SocialBrandIcon platform={item.platform} class="h-full w-full" />
+							</span>
+							<span>{item.label}</span>
+						</label>
+
+						<div class="flex items-center gap-2">
+							{#if item.value}
+								<span
+									class="rounded-full bg-[#1e6b50]/10 px-2 py-0.5 text-[10px] font-semibold text-[#1e6b50]"
+								>
+									Aktif
+								</span>
+								<button
+									type="submit"
+									formaction="?/deleteSocial"
+									name="field"
+									value={item.field}
+									formnovalidate
+									title={`Hapus tautan ${item.label}`}
+									class="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50"
+								>
+									<Trash2 class="h-3 w-3" />
+									<span>Hapus</span>
+								</button>
+							{:else}
+								<span
+									class="rounded-full bg-[#171b19]/5 px-2 py-0.5 text-[10px] font-medium text-[#58635e]"
+								>
+									Belum diatur
+								</span>
+							{/if}
+						</div>
+					</div>
+
+					<input
+						id={`social-${item.field}`}
+						name={item.field}
+						type={item.type}
+						value={item.value}
+						placeholder={item.placeholder}
+						class="w-full rounded-xl border border-[#171b19]/15 bg-white text-sm"
+					/>
+					<p class="mt-1.5 text-[11px] text-[#58635e]">{item.helper}</p>
+				</div>
+			{/each}
+		</div>
+
+		<div class="flex justify-end pt-1">
+			<button
+				type="submit"
+				class="rounded-full bg-[#1e6b50] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#15513c]"
+			>
+				Simpan Social Icon Footer
+			</button>
+		</div>
+	</form>
 </div>

@@ -1,4 +1,5 @@
-import { redirect, type Handle } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 import { createSupabaseServerClient, getSupabaseServerConfig } from '#lib/supabase/server.js';
 import type { AdminProfile } from '#lib/types/cms.js';
 
@@ -68,14 +69,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 			return null;
 		}
 
-		cachedAdminProfile = data as AdminProfile;
+		cachedAdminProfile = data;
 		return cachedAdminProfile;
 	};
 
 	const pathname = event.url.pathname;
 	const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
-	const isAdminAuthExempt =
-		pathname === '/admin/login' || pathname.startsWith('/admin/logout');
+	const isAdminAuthExempt = pathname === '/admin/login' || pathname.startsWith('/admin/logout');
 
 	if (isAdminRoute && !isAdminAuthExempt) {
 		const { user } = await event.locals.safeGetSession();

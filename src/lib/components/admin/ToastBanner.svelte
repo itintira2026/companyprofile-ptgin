@@ -19,7 +19,8 @@
 {#if message && !dismissed}
 	<div
 		role={type === 'error' ? 'alert' : 'status'}
-		class="mb-5 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm {type === 'error'
+		class="mb-5 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm {type ===
+		'error'
 			? 'border-red-200 bg-red-50 text-red-800'
 			: 'border-[#1e6b50]/25 bg-[#eef5f2] text-[#15513c]'}"
 	>
