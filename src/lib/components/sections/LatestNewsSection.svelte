@@ -27,8 +27,8 @@
 					Kabar dan Informasi GIN.
 				</h2>
 				<p class="mt-3 text-sm leading-relaxed text-[#58635e] sm:text-base">
-					Ikuti pembaruan resmi mengenai layanan gadai, jaringan cabang, serta informasi terbaru dari
-					Gadai Intira Nusantara.
+					Ikuti pembaruan resmi mengenai layanan gadai, jaringan cabang, serta informasi terbaru
+					dari Gadai Intira Nusantara.
 				</p>
 			</div>
 
@@ -58,9 +58,7 @@
 				>
 					<Newspaper class="h-6 w-6" />
 				</div>
-				<h3 class="text-lg font-semibold text-[#171b19]">
-					Belum ada berita yang dipublikasikan
-				</h3>
+				<h3 class="text-lg font-semibold text-[#171b19]">Belum ada berita yang dipublikasikan</h3>
 				<p class="mt-2 max-w-md text-sm leading-relaxed text-[#58635e]">
 					Saat ini belum ada artikel resmi yang diterbitkan. Berita dan pengumuman resmi akan tampil
 					di sini setelah dipublikasikan melalui Admin CMS.

@@ -1,6 +1,17 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { CheckCircle2, Clock, EyeOff, Star, Trash2 } from '@lucide/svelte';
+	import {
+		AlertTriangle,
+		CheckCircle2,
+		Clock,
+		EyeOff,
+		Pencil,
+		Plus,
+		Search,
+		Sparkles,
+		Star,
+		Trash2
+	} from '@lucide/svelte';
 	import type { PageProps } from './$types';
 	import ConfirmDialog from '#lib/components/admin/ConfirmDialog.svelte';
 	import ToastBanner from '#lib/components/admin/ToastBanner.svelte';
@@ -9,19 +20,42 @@
 	let { data, form }: PageProps = $props();
 
 	let filter = $state<'all' | 'pending' | 'published'>('all');
+	let searchQuery = $state('');
+	let editingTesti = $state<Partial<TestimonialRecord> | null>(null);
 	let deleteTarget = $state<TestimonialRecord | null>(null);
 	let deleteFormEl = $state<HTMLFormElement | null>(null);
 
 	let pendingCount = $derived(data.testimonials.filter((t) => !t.is_published).length);
 	let publishedCount = $derived(data.testimonials.filter((t) => t.is_published).length);
 
-	let filteredTestimonials = $derived(
-		data.testimonials.filter((t) => {
-			if (filter === 'pending') return !t.is_published;
-			if (filter === 'published') return t.is_published;
-			return true;
-		})
-	);
+	let filteredTestimonials = $derived.by(() => {
+		const q = searchQuery.trim().toLowerCase();
+		return data.testimonials.filter((t) => {
+			if (filter === 'pending' && t.is_published) return false;
+			if (filter === 'published' && !t.is_published) return false;
+			if (!q) return true;
+			return (
+				t.author_name.toLowerCase().includes(q) ||
+				(t.role_or_branch ?? '').toLowerCase().includes(q) ||
+				t.message.toLowerCase().includes(q)
+			);
+		});
+	});
+
+	function startCreate() {
+		editingTesti = {
+			id: '',
+			author_name: '',
+			role_or_branch: 'Nasabah Gadai Intira Nusantara',
+			rating: 5,
+			message: '',
+			is_published: true
+		};
+	}
+
+	function startEdit(item: TestimonialRecord) {
+		editingTesti = { ...item };
+	}
 
 	function confirmDelete() {
 		if (deleteFormEl) {
@@ -55,13 +89,157 @@
 		<div>
 			<h1 class="text-2xl font-bold tracking-tight text-[#171b19]">Moderasi Testimoni</h1>
 			<p class="mt-1 text-sm text-[#58635e]">
-				Setujui testimoni nasabah agar otomatis masuk ke marquee berjalan di halaman utama, keluarkan dari marquee, atau hapus testimoni yang tidak sesuai.
+				Setujui testimoni nasabah agar otomatis masuk ke marquee berjalan di halaman utama,
+				keluarkan dari marquee, atau kelola testimoni secara langsung.
 			</p>
+		</div>
+
+		<div class="flex flex-wrap items-center gap-2.5">
+			<form method="POST" action="?/seedDummyTestimonials" use:enhance>
+				<button
+					type="submit"
+					disabled={data.isFallbackPreview}
+					class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1e6b50]/25 bg-[#eef5f2] px-4 py-2.5 text-xs font-semibold text-[#1e6b50] transition-colors hover:bg-[#1e6b50] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+				>
+					<Sparkles class="h-3.5 w-3.5" />
+					<span>Muat 6 Testimoni Dummy</span>
+				</button>
+			</form>
+			<button
+				type="button"
+				onclick={startCreate}
+				disabled={data.isFallbackPreview}
+				class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1e6b50] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#15513c] disabled:cursor-not-allowed disabled:opacity-50"
+			>
+				<Plus class="h-4 w-4" />
+				<span>Tambah Testimoni</span>
+			</button>
 		</div>
 	</div>
 
+	{#if data.dbError}
+		<div
+			role="alert"
+			class="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900"
+		>
+			<AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+			<div>
+				<p class="font-bold">Perhatian Akses Tabel Testimoni Supabase</p>
+				<p class="mt-0.5">{data.dbError}</p>
+			</div>
+		</div>
+	{/if}
+
 	<ToastBanner type="success" message={form?.success} />
 	<ToastBanner type="error" message={form?.error} />
+
+	{#if editingTesti}
+		<form
+			method="POST"
+			action="?/save"
+			use:enhance={() => {
+				return async ({ result, update }) => {
+					await update();
+					if (result.type === 'success') editingTesti = null;
+				};
+			}}
+			class="space-y-4 rounded-2xl border border-[#1e6b50]/20 bg-white p-6"
+		>
+			<div class="flex items-center justify-between border-b border-[#171b19]/10 pb-3">
+				<h2 class="text-base font-bold text-[#171b19]">
+					{editingTesti.id ? 'Edit Testimoni' : 'Tambah Testimoni Baru'}
+				</h2>
+				<button
+					type="button"
+					onclick={() => (editingTesti = null)}
+					class="text-xs font-semibold text-[#58635e]"
+				>
+					Tutup Form
+				</button>
+			</div>
+
+			<input type="hidden" name="id" value={editingTesti.id ?? ''} />
+
+			<div class="grid gap-4 sm:grid-cols-3">
+				<div>
+					<label for="tm-name" class="mb-1 block text-xs font-semibold">Nama Nasabah</label>
+					<input
+						id="tm-name"
+						name="author_name"
+						type="text"
+						required
+						bind:value={editingTesti.author_name}
+						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
+					/>
+				</div>
+				<div>
+					<label for="tm-branch" class="mb-1 block text-xs font-semibold">
+						Cabang / Keterangan
+					</label>
+					<input
+						id="tm-branch"
+						name="role_or_branch"
+						type="text"
+						bind:value={editingTesti.role_or_branch}
+						placeholder="Nasabah KC Teluk Dalam BJM"
+						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
+					/>
+				</div>
+				<div>
+					<label for="tm-rating" class="mb-1 block text-xs font-semibold">Rating (1 - 5)</label>
+					<input
+						id="tm-rating"
+						name="rating"
+						type="number"
+						min="1"
+						max="5"
+						required
+						bind:value={editingTesti.rating}
+						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
+					/>
+				</div>
+				<div class="sm:col-span-3">
+					<label for="tm-msg" class="mb-1 block text-xs font-semibold">Pesan Testimoni</label>
+					<textarea
+						id="tm-msg"
+						name="message"
+						rows="3"
+						required
+						bind:value={editingTesti.message}
+						class="w-full rounded-xl border border-[#171b19]/15 text-sm"></textarea>
+				</div>
+			</div>
+
+			<div
+				class="flex flex-wrap items-center justify-between gap-3 border-t border-[#171b19]/10 pt-3"
+			>
+				<label class="inline-flex items-center gap-2 text-xs font-semibold">
+					<input
+						type="checkbox"
+						name="is_published"
+						bind:checked={editingTesti.is_published}
+						class="rounded border-[#171b19]/25 text-[#1e6b50]"
+					/>
+					<span>Tampilkan di Marquee Beranda</span>
+				</label>
+				<div class="flex gap-2">
+					<button
+						type="button"
+						onclick={() => (editingTesti = null)}
+						class="rounded-full border border-[#171b19]/15 px-4 py-2 text-xs font-semibold"
+					>
+						Batal
+					</button>
+					<button
+						type="submit"
+						class="rounded-full bg-[#1e6b50] px-5 py-2 text-xs font-semibold text-white hover:bg-[#15513c]"
+					>
+						Simpan Testimoni
+					</button>
+				</div>
+			</div>
+		</form>
+	{/if}
 
 	<!-- Summary Counters & Filter Tabs -->
 	<div class="grid gap-4 sm:grid-cols-3">
@@ -103,6 +281,17 @@
 			</p>
 			<p class="mt-1 text-2xl font-bold text-[#171b19]">{publishedCount}</p>
 		</button>
+	</div>
+
+	<!-- Search Bar -->
+	<div class="flex items-center gap-2 rounded-2xl border border-[#171b19]/10 bg-white px-4 py-2.5">
+		<Search class="h-4 w-4 text-[#58635e]" />
+		<input
+			type="search"
+			bind:value={searchQuery}
+			placeholder="Cari nama nasabah, cabang, atau isi testimoni..."
+			class="w-full border-0 p-0 text-sm focus:ring-0"
+		/>
 	</div>
 
 	<!-- Testimonial List -->
@@ -160,39 +349,55 @@
 							</p>
 						</div>
 
-						<div class="flex shrink-0 flex-wrap items-center gap-2">
-							<form method="POST" action="?/setPublished" use:enhance>
-								<input type="hidden" name="id" value={item.id} />
-								<input type="hidden" name="is_published" value={item.is_published ? 'false' : 'true'} />
-								{#if item.is_published}
-									<button
-										type="submit"
-										class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#171b19]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#58635e] transition-colors hover:bg-[#f6f8f7] hover:text-[#171b19]"
-									>
-										<EyeOff class="h-3.5 w-3.5" />
-										<span>Keluarkan dari Marquee</span>
-									</button>
-								{:else}
-									<button
-										type="submit"
-										class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#1e6b50] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#15513c]"
-									>
-										<CheckCircle2 class="h-3.5 w-3.5 text-[#e6d3a7]" />
-										<span>Approve → Masuk Marquee</span>
-									</button>
-								{/if}
-							</form>
+						{#if !data.isFallbackPreview}
+							<div class="flex shrink-0 flex-wrap items-center gap-2">
+								<form method="POST" action="?/setPublished" use:enhance>
+									<input type="hidden" name="id" value={item.id} />
+									<input
+										type="hidden"
+										name="is_published"
+										value={item.is_published ? 'false' : 'true'}
+									/>
+									{#if item.is_published}
+										<button
+											type="submit"
+											class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#171b19]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#58635e] transition-colors hover:bg-[#f6f8f7] hover:text-[#171b19]"
+										>
+											<EyeOff class="h-3.5 w-3.5" />
+											<span>Keluarkan dari Marquee</span>
+										</button>
+									{:else}
+										<button
+											type="submit"
+											class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#1e6b50] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#15513c]"
+										>
+											<CheckCircle2 class="h-3.5 w-3.5 text-[#e6d3a7]" />
+											<span>Approve → Masuk Marquee</span>
+										</button>
+									{/if}
+								</form>
 
-							<button
-								type="button"
-								onclick={() => (deleteTarget = item)}
-								aria-label={`Hapus testimoni dari ${item.author_name}`}
-								class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
-							>
-								<Trash2 class="h-3.5 w-3.5" />
-								<span>Hapus</span>
-							</button>
-						</div>
+								<button
+									type="button"
+									onclick={() => startEdit(item)}
+									aria-label={`Edit testimoni dari ${item.author_name}`}
+									class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#171b19]/12 px-3 py-2 text-xs font-semibold text-[#171b19] transition-colors hover:border-[#1e6b50] hover:text-[#1e6b50]"
+								>
+									<Pencil class="h-3.5 w-3.5" />
+									<span>Edit</span>
+								</button>
+
+								<button
+									type="button"
+									onclick={() => (deleteTarget = item)}
+									aria-label={`Hapus testimoni dari ${item.author_name}`}
+									class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
+								>
+									<Trash2 class="h-3.5 w-3.5" />
+									<span>Hapus</span>
+								</button>
+							</div>
+						{/if}
 					</div>
 				{/each}
 			</div>

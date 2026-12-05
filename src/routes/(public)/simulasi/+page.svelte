@@ -2,7 +2,6 @@
 	import {
 		AlertCircle,
 		ArrowLeft,
-		ArrowRight,
 		Bike,
 		Box,
 		Calendar,
@@ -178,8 +177,7 @@
 	}
 
 	function getTomorrowDate(): string {
-		const d = new Date();
-		d.setDate(d.getDate() + 1);
+		const d = new Date(Date.now() + 86_400_000);
 		const year = d.getFullYear();
 		const month = String(d.getMonth() + 1).padStart(2, '0');
 		const day = String(d.getDate()).padStart(2, '0');
@@ -193,7 +191,20 @@
 	function formatDateShort(dateStr: string): string {
 		if (!dateStr) return '';
 		const [, m, d] = dateStr.split('-');
-		const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+		const months = [
+			'Jan',
+			'Feb',
+			'Mar',
+			'Apr',
+			'Mei',
+			'Jun',
+			'Jul',
+			'Agu',
+			'Sep',
+			'Okt',
+			'Nov',
+			'Des'
+		];
 		return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1] ?? ''}`;
 	}
 
@@ -576,9 +587,7 @@
 				const res = await fetch(`/api/simulasi/branches${qs ? `?${qs}` : ''}`);
 				const json = (await res.json()) as { success?: boolean; data?: SimBranch[] };
 				if (json.success && json.data) {
-					const filtered = json.data.filter(
-						(b) => !b.name.toLowerCase().includes('head office')
-					);
+					const filtered = json.data.filter((b) => !b.name.toLowerCase().includes('head office'));
 					branches = filtered;
 					branchesFetchKey = targetKey;
 					if (filtered.length > 0) {
@@ -655,7 +664,11 @@
 
 		try {
 			const stream = await navigator.mediaDevices.getUserMedia({
-				video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
+				video: {
+					facingMode: { ideal: facingMode },
+					width: { ideal: 1280 },
+					height: { ideal: 960 }
+				},
 				audio: false
 			});
 			mediaStream = stream;
@@ -802,7 +815,8 @@
 			const visitInfo = bookingVisitDate
 				? ` | Rencana Kunjungan: ${getVisitDateDisplay(bookingVisitDate)} (${bookingVisitTimeSlot})`
 				: '';
-			const initialFeeFmt = appraisal.initial_fee_formatted || formatCurrencyIdr(appraisal.initial_fee);
+			const initialFeeFmt =
+				appraisal.initial_fee_formatted || formatCurrencyIdr(appraisal.initial_fee);
 			const cashReceivedFmt =
 				appraisal.cash_received_formatted || formatCurrencyIdr(appraisal.cash_received);
 
@@ -810,7 +824,10 @@
 				'collateral_description',
 				`Taksiran Online: ${appraisal.product_name || 'Gadai'}. Estimasi Rentang: ${formatCurrencyIdr(appraisal.min_estimate)} s/d ${formatCurrencyIdr(appraisal.max_estimate)}. Tenor ${appraisal.tenor_days || 30} Hari. Biaya Titip: ${initialFeeFmt}. Uang Bersih: ${cashReceivedFmt}${visitInfo}`
 			);
-			formData.append('estimated_value', String(appraisal.appraised_value || selectedItemBasePrice));
+			formData.append(
+				'estimated_value',
+				String(appraisal.appraised_value || selectedItemBasePrice)
+			);
 			formData.append(
 				'requested_loan_amount',
 				String(requestedLoanAmount || appraisal.loan_amount || 0)
@@ -893,9 +910,7 @@
 	let whatsappConfirmationHref = $derived.by(() => {
 		const branch = confirmedBranch;
 		const phone = formatWhatsAppNumber(branch?.phone);
-		const branchName = branch?.name
-			? `Kantor Cabang ${branch.name}`
-			: 'PT Gadai Intira Nusantara';
+		const branchName = branch?.name ? `Kantor Cabang ${branch.name}` : 'PT Gadai Intira Nusantara';
 		const reqCode = bookingResult?.request_code || '-';
 		const item = bookingResult?.collateral_name || selectedItemName || '-';
 		const loan =
@@ -1009,22 +1024,18 @@
 			</div>
 
 			<!-- Connected 3-Step Progress Bar -->
-			<div class="relative flex items-center justify-between px-2" aria-label="Tahapan simulasi gadai">
-				<div
-					class="absolute top-3.5 right-8 left-8 z-0 h-0.5 bg-slate-200"
-					aria-hidden="true"
-				>
+			<div
+				class="relative flex items-center justify-between px-2"
+				aria-label="Tahapan simulasi gadai"
+			>
+				<div class="absolute top-3.5 right-8 left-8 z-0 h-0.5 bg-slate-200" aria-hidden="true">
 					<div
 						class="h-full bg-[#1e6b50] transition-all duration-300"
 						style={`width: ${isSuccess ? 100 : (currentStep - 1) * 50}%`}
 					></div>
 				</div>
 
-				{#each [
-					{ step: 1, label: 'Pilih Barang' },
-					{ step: 2, label: 'Perkiraan Harga' },
-					{ step: 3, label: 'Booking Gadai' }
-				] as item (item.step)}
+				{#each [{ step: 1, label: 'Pilih Barang' }, { step: 2, label: 'Perkiraan Harga' }, { step: 3, label: 'Booking Gadai' }] as item (item.step)}
 					{@const completed = currentStep > item.step || (item.step === 3 && isSuccess)}
 					{@const active = currentStep === item.step && !completed}
 					<div class="relative z-10 flex flex-col items-center">
@@ -1311,7 +1322,9 @@
 					</div>
 					<ul class="list-disc space-y-1 pl-4">
 						<li>Emas tidak diterima. GIN hanya melayani gadai barang elektronik dan kendaraan.</li>
-						<li>Nilai akhir taksiran ditentukan setelah pemeriksaan fisik langsung di cabang GIN.</li>
+						<li>
+							Nilai akhir taksiran ditentukan setelah pemeriksaan fisik langsung di cabang GIN.
+						</li>
 					</ul>
 				</div>
 			</div>
@@ -1466,9 +1479,7 @@
 						</div>
 
 						<div class="relative">
-							<div
-								class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5"
-							>
+							<div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
 								<span class="text-sm font-bold text-slate-400 sm:text-base">Rp</span>
 							</div>
 							<input
@@ -1769,9 +1780,7 @@
 					</div>
 
 					<!-- Detail Cabang & Penyerahan Barang -->
-					<div
-						class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
-					>
+					<div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
 						<h2 class="flex items-center gap-2 text-sm font-bold text-slate-800 sm:text-base">
 							<MapPin class="h-4 w-4 text-[#1e6b50]" />
 							<span>Detail Cabang &amp; Penyerahan Barang</span>
@@ -1795,11 +1804,15 @@
 								class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs focus:border-[#1e6b50] focus:ring-2 focus:ring-[#1e6b50] focus:outline-none sm:text-sm"
 							>
 								{#if branches.length === 0}
-									<option value="">{isLoadingBranches ? 'Memuat daftar cabang...' : '-- Pilih Cabang --'}</option>
+									<option value="">
+										{isLoadingBranches ? 'Memuat daftar cabang...' : '-- Pilih Cabang --'}
+									</option>
 								{:else}
 									{#each branches as branch, idx (branch.id)}
 										<option value={branch.id}>
-											{idx === 0 && branch.distance_formatted ? 'Terdekat: ' : ''}{branch.name}{branch.distance_formatted
+											{idx === 0 && branch.distance_formatted
+												? 'Terdekat: '
+												: ''}{branch.name}{branch.distance_formatted
 												? ` (${branch.distance_formatted})`
 												: ''}
 										</option>
@@ -1820,7 +1833,9 @@
 									/>
 									<div class="min-w-0 flex-1">
 										<div class="flex flex-wrap items-center gap-1.5">
-											<p class="truncate text-xs font-bold text-slate-800">{confirmedBranch.name}</p>
+											<p class="truncate text-xs font-bold text-slate-800">
+												{confirmedBranch.name}
+											</p>
 											{#if confirmedBranch.distance_formatted}
 												<span
 													class="rounded-full bg-[#eef5f2] px-2 py-0.5 text-[10px] font-bold text-[#1e6b50]"
@@ -1830,7 +1845,8 @@
 											{/if}
 										</div>
 										<p class="mt-0.5 line-clamp-1 text-[11px] text-slate-500">
-											{confirmedBranch.address || 'Tap untuk melihat detail, rute & WhatsApp cabang'}
+											{confirmedBranch.address ||
+												'Tap untuk melihat detail, rute & WhatsApp cabang'}
 										</p>
 									</div>
 									<span
@@ -1902,7 +1918,10 @@
 									transition:fade={{ duration: 150 }}
 									class="mb-2.5 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3"
 								>
-									<label for="visit-date-input" class="block text-[11px] font-semibold text-slate-600">
+									<label
+										for="visit-date-input"
+										class="block text-[11px] font-semibold text-slate-600"
+									>
 										Pilih Tanggal Kedatangan:
 									</label>
 									<input
@@ -1920,7 +1939,7 @@
 								<span class="mb-1 block text-[11px] font-semibold text-slate-600">
 									Perkiraan Waktu Kedatangan:
 								</span>
-								<div class="grid grid-cols-3 gap-2">
+								<div class="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
 									{#each TIME_SLOTS as slot (slot)}
 										<button
 											type="button"
@@ -2061,7 +2080,8 @@
 							{/if}
 
 							<p class="text-[11px] text-slate-400">
-								Ambil minimal 1 foto fisik barang langsung menggunakan kamera untuk mempercepat verifikasi.
+								Ambil minimal 1 foto fisik barang langsung menggunakan kamera untuk mempercepat
+								verifikasi.
 							</p>
 						</div>
 
@@ -2186,7 +2206,7 @@
 					<MessageCircle class="h-4 w-4" />
 				</div>
 				<div class="text-left">
-					<span class="block -mb-0.5 text-[10px] font-medium text-slate-400">Ada pertanyaan?</span>
+					<span class="-mb-0.5 block text-[10px] font-medium text-slate-400">Ada pertanyaan?</span>
 					<span class="text-xs font-bold text-slate-800 transition group-hover:text-[#1e6b50]">
 						Butuh Bantuan?
 					</span>
@@ -2237,7 +2257,9 @@
 				<div class="flex flex-wrap items-center gap-1.5">
 					<h3 class="text-sm font-extrabold text-slate-900">{confirmedBranch.name}</h3>
 					{#if confirmedBranch.distance_formatted}
-						<span class="rounded-full bg-[#eef5f2] px-2 py-0.5 text-[10px] font-bold text-[#1e6b50]">
+						<span
+							class="rounded-full bg-[#eef5f2] px-2 py-0.5 text-[10px] font-bold text-[#1e6b50]"
+						>
 							{confirmedBranch.distance_formatted}
 						</span>
 					{/if}
@@ -2282,7 +2304,7 @@
 	>
 		<div
 			transition:scale={{ duration: 180, start: 0.96 }}
-			class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl"
+			class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-xl"
 		>
 			<div class="mb-4 flex items-center justify-between">
 				<h3 id="custom-item-modal-title" class="text-base font-bold text-slate-800">
@@ -2368,7 +2390,7 @@
 	>
 		<div
 			transition:scale={{ duration: 180, start: 0.96 }}
-			class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl"
+			class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-xl"
 		>
 			<div class="mb-4 flex items-center justify-between">
 				<h3 id="guide-modal-title" class="text-base font-bold text-slate-800">
@@ -2395,15 +2417,15 @@
 				<div class="rounded-xl bg-slate-50 p-3">
 					<p class="font-bold text-slate-800">2. Pilih Produk &amp; Nominal Pinjaman</p>
 					<p class="mt-0.5">
-						Pilih produk pinjaman sesuai masa tenor yang diinginkan, lalu sesuaikan nominal
-						pinjaman untuk melihat perkiraan uang bersih dan biaya titip secara real-time.
+						Pilih produk pinjaman sesuai masa tenor yang diinginkan, lalu sesuaikan nominal pinjaman
+						untuk melihat perkiraan uang bersih dan biaya titip secara real-time.
 					</p>
 				</div>
 				<div class="rounded-xl bg-slate-50 p-3">
 					<p class="font-bold text-slate-800">3. Booking &amp; Verifikasi di Cabang</p>
 					<p class="mt-0.5">
-						Pilih cabang terdekat dan jadwal kunjungan. Anda akan mendapatkan kode pengajuan
-						untuk dibawa bersama fisik barang ke cabang GIN.
+						Pilih cabang terdekat dan jadwal kunjungan. Anda akan mendapatkan kode pengajuan untuk
+						dibawa bersama fisik barang ke cabang GIN.
 					</p>
 				</div>
 			</div>

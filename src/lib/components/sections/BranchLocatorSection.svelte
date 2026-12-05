@@ -39,9 +39,7 @@
 				}
 				return null;
 			})
-			.filter(
-				(b): b is BranchRecord & { latitude: number; longitude: number } => b !== null
-			)
+			.filter((b): b is BranchRecord & { latitude: number; longitude: number } => b !== null)
 	);
 
 	let leftBranches = $derived(mappedBranches.slice(0, 5));
@@ -72,7 +70,7 @@
 
 		let destroyed = false;
 
-		(async () => {
+		void (async () => {
 			const L = (await import('leaflet')).default;
 			if (destroyed || !mapContainer) return;
 
@@ -180,8 +178,7 @@
 					Lokasi Cabang Resmi GIN
 				</h2>
 				<p class="mt-1.5 text-xs leading-relaxed text-[#58635e] sm:text-sm">
-					Cakupan {serviceRegion} — tap pin di peta atau pilih lokasi cabang untuk melihat foto
-					cabang.
+					Cakupan {serviceRegion} — tap pin di peta atau pilih lokasi cabang untuk melihat foto cabang.
 				</p>
 			</div>
 
@@ -278,8 +275,8 @@
 				{/each}
 			</div>
 
-			<!-- Mobile & Tablet: 5 Left + 5 Right in 2-Column Grid Outside Map Frame -->
-			<div class="grid grid-cols-2 gap-2.5 lg:hidden">
+			<!-- Mobile & Tablet: 5 Left + 5 Right Outside Map Frame (1-col at 320px, 2-col at >=360px) -->
+			<div class="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 min-[360px]:gap-2.5 lg:hidden">
 				<div class="space-y-2">
 					{#each leftBranches as branch (branch.id)}
 						{@render branchCard(branch)}

@@ -64,14 +64,14 @@
 		<a
 			href="/"
 			aria-label="Gadai Intira Nusantara, kembali ke Beranda"
-			class="flex shrink-0 items-center gap-3 no-underline"
+			class="flex min-w-0 items-center gap-2.5 no-underline sm:gap-3"
 		>
 			<img
 				src="/logointira.png"
 				alt="Logo Resmi Gadai Intira Nusantara"
-				class="h-10 w-10 rounded-full object-contain"
+				class="h-9 w-9 shrink-0 rounded-full object-contain sm:h-10 sm:w-10"
 			/>
-			<span class="text-base font-semibold tracking-tight text-[#1e6b50] sm:text-lg">
+			<span class="truncate text-sm font-semibold tracking-tight text-[#1e6b50] sm:text-lg">
 				Gadai Intira Nusantara
 			</span>
 		</a>
@@ -213,7 +213,7 @@
 		<div
 			id="mobile-nav-drawer"
 			transition:fly={{ y: -12, duration: 220 }}
-			class="absolute right-0 left-0 z-40 border-b border-[#171b19]/10 bg-white px-4 py-5 shadow-xl lg:hidden"
+			class="absolute right-0 left-0 z-40 max-h-[calc(100dvh-74px)] overflow-y-auto border-b border-[#171b19]/10 bg-white px-4 py-5 shadow-xl lg:hidden"
 		>
 			<nav aria-label="Navigasi seluler" class="flex flex-col gap-1">
 				<a

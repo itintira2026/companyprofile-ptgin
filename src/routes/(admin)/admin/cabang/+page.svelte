@@ -479,7 +479,7 @@
 	</div>
 </div>
 
-<form method="POST" action="?/delete" bind:this={deleteFormEl} class="hidden">
+<form method="POST" action="?/delete" use:enhance bind:this={deleteFormEl} class="hidden">
 	<input type="hidden" name="id" value={deleteTarget?.id ?? ''} />
 	<input type="hidden" name="name" value={deleteTarget?.name ?? ''} />
 </form>

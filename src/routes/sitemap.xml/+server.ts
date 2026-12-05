@@ -10,7 +10,9 @@ export const GET: RequestHandler = async ({ locals }) => {
 		{ path: '/cabang', priority: '0.9', changefreq: 'weekly' },
 		{ path: '/tentang-kami', priority: '0.8', changefreq: 'monthly' },
 		{ path: '/berita', priority: '0.8', changefreq: 'daily' },
-		{ path: '/simulasi', priority: '0.8', changefreq: 'weekly' }
+		{ path: '/simulasi', priority: '0.8', changefreq: 'weekly' },
+		{ path: '/privacy-policy', priority: '0.5', changefreq: 'yearly' },
+		{ path: '/terms-of-service', priority: '0.5', changefreq: 'yearly' }
 	];
 
 	const { articles } = await getPublishedArticles(locals.supabase, { page: 1, pageSize: 24 });

@@ -31,7 +31,7 @@ from (
 			'Ahmad Fauzan',
 			'Nasabah KCK Sungai Lulut',
 			5,
-			'Sudah beberapa kali transaksi gadai BPKB motor di GIN. Amanah, jelas aturannya, dan perpanjangan tenor sangat fleksibel.'
+			'Sudah beberapa kali transaksi gadai motor di GIN. Amanah, jelas aturannya, dan perpanjangan tenor sangat fleksibel.'
 		),
 		(
 			'Nadia Putri Lestari',

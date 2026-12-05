@@ -1,7 +1,9 @@
 <script lang="ts">
 	import {
+		Briefcase,
 		Building2,
 		Calculator,
+		ClipboardList,
 		ExternalLink,
 		HelpCircle,
 		Image as ImageIcon,
@@ -30,6 +32,8 @@
 
 	const navLinks = [
 		{ label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+		{ label: 'Booking Gadai', href: '/admin/booking', icon: ClipboardList },
+		{ label: 'Layanan', href: '/admin/layanan', icon: Briefcase },
 		{ label: 'Cabang', href: '/admin/cabang', icon: MapPin },
 		{ label: 'Tentang Kami', href: '/admin/tentang-kami', icon: Building2 },
 		{ label: 'Berita', href: '/admin/berita', icon: Newspaper },
@@ -121,31 +125,32 @@
 	<!-- Main column -->
 	<div class="flex min-w-0 flex-1 flex-col">
 		<header
-			class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#171b19]/10 bg-white px-4 sm:px-6"
+			class="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-[#171b19]/10 bg-white px-3.5 sm:px-6"
 		>
-			<div class="flex items-center gap-3">
+			<div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
 				<button
 					type="button"
 					onclick={() => (sidebarOpen = true)}
-					class="rounded-xl border border-[#171b19]/12 p-2 text-[#171b19] lg:hidden"
+					class="shrink-0 rounded-xl border border-[#171b19]/12 p-2 text-[#171b19] lg:hidden"
 					aria-label="Buka navigasi admin"
 				>
 					<Menu class="h-5 w-5" />
 				</button>
-				<span class="text-xs font-semibold tracking-wider text-[#58635e] uppercase">
-					GADAI INTIRA NUSANTARA — Content Management
+				<span class="truncate text-xs font-semibold tracking-wider text-[#58635e] uppercase">
+					<span class="sm:hidden">GIN CMS</span>
+					<span class="hidden sm:inline">GADAI INTIRA NUSANTARA — Content Management</span>
 				</span>
 			</div>
 
-			<div class="flex items-center gap-3">
+			<div class="flex shrink-0 items-center gap-2 sm:gap-3">
 				<a
 					href="/"
 					target="_blank"
 					rel="noreferrer noopener"
-					class="inline-flex items-center gap-1.5 rounded-full border border-[#1e6b50]/25 bg-[#eef5f2] px-3.5 py-1.5 text-xs font-semibold text-[#1e6b50] hover:bg-[#1e6b50] hover:text-white"
+					class="inline-flex items-center gap-1.5 rounded-full border border-[#1e6b50]/25 bg-[#eef5f2] px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-[#1e6b50] hover:bg-[#1e6b50] hover:text-white sm:px-3.5"
 				>
 					<span>Lihat Website</span>
-					<ExternalLink class="h-3 w-3" />
+					<ExternalLink class="h-3 w-3 shrink-0" />
 				</a>
 			</div>
 		</header>

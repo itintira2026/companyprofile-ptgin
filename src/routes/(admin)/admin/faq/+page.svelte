@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Pencil, Plus, Trash2 } from '@lucide/svelte';
+	import { AlertTriangle, Pencil, Plus, Search, Sparkles, Trash2 } from '@lucide/svelte';
 	import type { PageProps } from './$types';
 	import ConfirmDialog from '#lib/components/admin/ConfirmDialog.svelte';
 	import ToastBanner from '#lib/components/admin/ToastBanner.svelte';
@@ -8,6 +8,7 @@
 
 	let { data, form }: PageProps = $props();
 
+	let searchQuery = $state('');
 	let editingId = $state('');
 	let question = $state('');
 	let answer = $state('');
@@ -16,6 +17,14 @@
 
 	let deleteTarget = $state<FaqRecord | null>(null);
 	let deleteFormEl = $state<HTMLFormElement | null>(null);
+
+	let filteredFaqs = $derived.by(() => {
+		const q = searchQuery.trim().toLowerCase();
+		if (!q) return data.faqs;
+		return data.faqs.filter(
+			(f) => f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q)
+		);
+	});
 
 	function startNew() {
 		editingId = '';
@@ -50,19 +59,43 @@
 		<div>
 			<h1 class="text-2xl font-bold tracking-tight text-[#171b19]">Kelola FAQ</h1>
 			<p class="mt-1 text-sm text-[#58635e]">
-				Tambah, ubah, urutkan, atau hapus daftar pertanyaan yang sering diajukan pada halaman
-				utama.
+				Tambah, ubah, urutkan, atau hapus daftar pertanyaan yang sering diajukan pada halaman utama.
 			</p>
 		</div>
-		<button
-			type="button"
-			onclick={startNew}
-			class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1e6b50] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#15513c]"
-		>
-			<Plus class="h-4 w-4" />
-			<span>Tambah FAQ Baru</span>
-		</button>
+		<div class="flex flex-wrap items-center gap-2.5">
+			<form method="POST" action="?/seedDummyFaqs" use:enhance>
+				<button
+					type="submit"
+					disabled={data.isFallbackPreview}
+					class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1e6b50]/25 bg-[#eef5f2] px-4 py-2.5 text-xs font-semibold text-[#1e6b50] transition-colors hover:bg-[#1e6b50] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+				>
+					<Sparkles class="h-3.5 w-3.5" />
+					<span>Muat 3 FAQ Dummy</span>
+				</button>
+			</form>
+			<button
+				type="button"
+				onclick={startNew}
+				class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1e6b50] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#15513c]"
+			>
+				<Plus class="h-4 w-4" />
+				<span>Tambah FAQ Baru</span>
+			</button>
+		</div>
 	</div>
+
+	{#if data.dbError}
+		<div
+			role="alert"
+			class="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900"
+		>
+			<AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+			<div>
+				<p class="font-bold">Perhatian Akses Tabel FAQ Supabase</p>
+				<p class="mt-0.5">{data.dbError}</p>
+			</div>
+		</div>
+	{/if}
 
 	<ToastBanner type="success" message={form?.success} />
 	<ToastBanner type="error" message={form?.error} />
@@ -132,8 +165,7 @@
 					maxlength="3000"
 					bind:value={answer}
 					placeholder="Tulis jawaban lengkap, jelas, dan transparan untuk nasabah..."
-					class="w-full rounded-xl border border-[#171b19]/15 text-sm"
-				></textarea>
+					class="w-full rounded-xl border border-[#171b19]/15 text-sm"></textarea>
 				{#if form?.fieldErrors?.answer}
 					<p class="mt-1 text-xs text-red-600">{form.fieldErrors.answer}</p>
 				{/if}
@@ -155,7 +187,9 @@
 					/>
 				</div>
 				<div class="flex items-end pb-2">
-					<label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#171b19]">
+					<label
+						class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#171b19]"
+					>
 						<input
 							name="is_published"
 							type="checkbox"
@@ -177,21 +211,40 @@
 
 		<!-- FAQ List -->
 		<div class="space-y-3 rounded-2xl border border-[#171b19]/10 bg-white p-6 lg:col-span-7">
-			<div class="flex items-center justify-between">
-				<h2 class="text-lg font-bold text-[#171b19]">Daftar FAQ ({data.faqs.length})</h2>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<h2 class="text-lg font-bold text-[#171b19]">
+					Daftar FAQ ({filteredFaqs.length})
+					{#if data.isFallbackPreview}
+						<span
+							class="ml-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800"
+						>
+							Pratinjau Dummy
+						</span>
+					{/if}
+				</h2>
+				<div class="flex items-center gap-2 rounded-xl border border-[#171b19]/12 px-3 py-1.5">
+					<Search class="h-3.5 w-3.5 text-[#58635e]" />
+					<input
+						type="search"
+						bind:value={searchQuery}
+						placeholder="Cari FAQ..."
+						class="w-36 border-0 p-0 text-xs focus:ring-0 sm:w-48"
+					/>
+				</div>
 			</div>
 
-			{#if data.faqs.length === 0}
-				<div class="rounded-xl border border-dashed border-[#171b19]/15 bg-[#f6f8f7] p-6 text-center">
-					<p class="text-sm font-semibold text-[#171b19]">Belum ada FAQ di database</p>
+			{#if filteredFaqs.length === 0}
+				<div
+					class="rounded-xl border border-dashed border-[#171b19]/15 bg-[#f6f8f7] p-6 text-center"
+				>
+					<p class="text-sm font-semibold text-[#171b19]">Belum ada FAQ yang sesuai</p>
 					<p class="mt-1 text-xs text-[#58635e]">
-						Tambahkan FAQ pertama Anda menggunakan formulir di samping, atau jalankan migrasi SQL
-						untuk memuat 3 FAQ dummy bawaan.
+						Tambahkan FAQ menggunakan formulir di samping atau klik tombol Muat 3 FAQ Dummy di atas.
 					</p>
 				</div>
 			{:else}
 				<div class="divide-y divide-[#171b19]/8">
-					{#each data.faqs as faq (faq.id)}
+					{#each filteredFaqs as faq (faq.id)}
 						<div class="flex items-start justify-between gap-4 py-4">
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-center gap-2">
@@ -214,24 +267,26 @@
 								</p>
 							</div>
 
-							<div class="flex shrink-0 items-center gap-1.5">
-								<button
-									type="button"
-									onclick={() => startEdit(faq)}
-									aria-label={`Edit FAQ ${faq.question}`}
-									class="cursor-pointer rounded-lg border border-[#171b19]/12 p-2 text-[#171b19] transition-colors hover:border-[#1e6b50] hover:bg-[#eef5f2] hover:text-[#1e6b50]"
-								>
-									<Pencil class="h-3.5 w-3.5" />
-								</button>
-								<button
-									type="button"
-									onclick={() => (deleteTarget = faq)}
-									aria-label={`Hapus FAQ ${faq.question}`}
-									class="cursor-pointer rounded-lg border border-red-200 p-2 text-red-600 transition-colors hover:bg-red-50"
-								>
-									<Trash2 class="h-3.5 w-3.5" />
-								</button>
-							</div>
+							{#if !data.isFallbackPreview}
+								<div class="flex shrink-0 items-center gap-1.5">
+									<button
+										type="button"
+										onclick={() => startEdit(faq)}
+										aria-label={`Edit FAQ ${faq.question}`}
+										class="cursor-pointer rounded-lg border border-[#171b19]/12 p-2 text-[#171b19] transition-colors hover:border-[#1e6b50] hover:bg-[#eef5f2] hover:text-[#1e6b50]"
+									>
+										<Pencil class="h-3.5 w-3.5" />
+									</button>
+									<button
+										type="button"
+										onclick={() => (deleteTarget = faq)}
+										aria-label={`Hapus FAQ ${faq.question}`}
+										class="cursor-pointer rounded-lg border border-red-200 p-2 text-red-600 transition-colors hover:bg-red-50"
+									>
+										<Trash2 class="h-3.5 w-3.5" />
+									</button>
+								</div>
+							{/if}
 						</div>
 					{/each}
 				</div>

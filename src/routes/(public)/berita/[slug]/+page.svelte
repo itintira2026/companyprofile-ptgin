@@ -3,12 +3,12 @@
 	import type { PageProps } from './$types';
 	import NewsCard from '#lib/components/cards/NewsCard.svelte';
 	import SeoHead from '#lib/components/ui/SeoHead.svelte';
-	import { formatDateId, parseArticleParagraphs } from '#lib/utils/format.js';
+	import { formatDateId, parseArticleBlocks, type InlineSegment } from '#lib/utils/format.js';
 	import { buildArticleJsonLd, buildBreadcrumbJsonLd } from '#lib/utils/seo.js';
 
 	let { data }: PageProps = $props();
 
-	let paragraphs = $derived(parseArticleParagraphs(data.article.content));
+	let blocks = $derived(parseArticleBlocks(data.article.content));
 	let publishedLabel = $derived(formatDateId(data.article.published_at || data.article.created_at));
 
 	let seoTitle = $derived(
@@ -24,6 +24,18 @@
 		])
 	);
 </script>
+
+{#snippet inlineContent(segments: InlineSegment[])}
+	{#each segments as seg, sIdx (sIdx)}
+		{#if seg.type === 'strong'}
+			<strong class="font-semibold text-[#171b19]">{seg.text}</strong>
+		{:else if seg.type === 'em'}
+			<em class="text-[#58635e] italic">{seg.text}</em>
+		{:else}
+			{seg.text}
+		{/if}
+	{/each}
+{/snippet}
 
 <SeoHead
 	title={seoTitle}
@@ -89,8 +101,28 @@
 		<div
 			class="prose prose-lg mt-10 max-w-none text-[#171b19] prose-headings:text-[#171b19] prose-a:text-[#1e6b50]"
 		>
-			{#each paragraphs as paragraph, idx (idx)}
-				<p>{paragraph}</p>
+			{#each blocks as block, idx (idx)}
+				{#if block.type === 'heading'}
+					{#if block.level === 2}
+						<h2>{@render inlineContent(block.segments)}</h2>
+					{:else}
+						<h3>{@render inlineContent(block.segments)}</h3>
+					{/if}
+				{:else if block.type === 'ul'}
+					<ul>
+						{#each block.items as item, liIdx (liIdx)}
+							<li>{@render inlineContent(item)}</li>
+						{/each}
+					</ul>
+				{:else if block.type === 'ol'}
+					<ol>
+						{#each block.items as item, liIdx (liIdx)}
+							<li>{@render inlineContent(item)}</li>
+						{/each}
+					</ol>
+				{:else}
+					<p>{@render inlineContent(block.segments)}</p>
+				{/if}
 			{/each}
 		</div>
 	</div>

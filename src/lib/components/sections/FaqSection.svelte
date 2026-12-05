@@ -39,9 +39,7 @@
 						jaminan, dan layanan cabang resmi Gadai Intira Nusantara.
 					</p>
 
-					<div
-						class="mt-8 rounded-3xl border border-[#1e6b50]/12 bg-[#f6f8f7] p-6"
-					>
+					<div class="mt-8 rounded-3xl border border-[#1e6b50]/12 bg-[#f6f8f7] p-6">
 						<div class="flex items-start gap-3.5">
 							<span
 								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1e6b50] text-[#e6d3a7]"

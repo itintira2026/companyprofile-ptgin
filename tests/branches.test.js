@@ -9,7 +9,7 @@ let filterBranches;
 before(async () => {
 	vite = await createServer({
 		configFile: './vite.config.ts',
-		server: { middlewareMode: true },
+		server: { middlewareMode: true, hmr: false },
 		appType: 'custom'
 	});
 
@@ -71,7 +71,7 @@ test('cabang page renders every verified branch with local photos and safe conta
 		);
 	}
 
-	assert.match(renderedBody, /Alamat jalan lengkap/);
+	assert.match(renderedBody, /10 cabang ditemukan/);
 });
 
 test('cabang page uses the exact official brand and omits misspelled names', async () => {

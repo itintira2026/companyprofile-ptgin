@@ -89,9 +89,13 @@ create table if not exists public.company_profiles (
 	missions jsonb not null default '[]'::jsonb,
 	about_image_url text,
 	about_video_url text,
+	org_chart_image_url text,
 	created_at timestamptz not null default now(),
 	updated_at timestamptz not null default now()
 );
+
+alter table public.company_profiles
+	add column if not exists org_chart_image_url text;
 
 -- 4. company_milestones
 create table if not exists public.company_milestones (
@@ -180,12 +184,20 @@ create table if not exists public.articles (
 	featured_image_url text,
 	author_name text not null default 'Redaksi GIN',
 	status text not null default 'draft' check (status in ('draft', 'published')),
+	show_on_home boolean not null default false,
 	published_at timestamptz,
 	seo_title text,
 	seo_description text,
 	created_at timestamptz not null default now(),
 	updated_at timestamptz not null default now()
 );
+
+alter table public.articles
+	add column if not exists show_on_home boolean not null default false;
+
+create unique index if not exists articles_single_show_on_home_idx
+	on public.articles ((show_on_home))
+	where show_on_home = true;
 
 create index if not exists idx_articles_status_published_at
 	on public.articles (status, published_at desc);
@@ -553,20 +565,25 @@ select
 	true
 where not exists (select 1 from public.company_values);
 
-insert into public.management (name, role, photo_url, sort_order, is_published)
-select v.name, v.role, v.photo_url, v.sort_order, true
+insert into public.management (name, role, bio, photo_url, sort_order, is_published)
+select v.name, v.role, v.bio, v.photo_url, v.sort_order, true
 from (
 	values
-		('Azhar Ali', 'Direktur Utama', 'https://gadaiintira.web.id/struktur-organisasi/direktur.png', 1),
-		('Muhammad Fuady', 'General Manager', 'https://gadaiintira.web.id/struktur-organisasi/gm.png', 2),
-		('Razib Iqbal Effendi', 'Kepala Divisi Marketing', 'https://gadaiintira.web.id/struktur-organisasi/marketing.png', 3),
-		('Rinjani', 'HRGA', 'https://gadaiintira.web.id/struktur-organisasi/hrga.png', 4),
-		('Laeela Jauhara', 'Satuan Pengawas Internal (SPI)', 'https://gadaiintira.web.id/struktur-organisasi/spi.png', 5)
-) as v(name, role, photo_url, sort_order)
+		('M Yusuf, M.M', 'Pemegang Saham Pengendali', null, '/foto-anggota/yusu.png', 1),
+		('M Yusuf, S.T.M.M', 'Komisaris', null, '/foto-anggota/yusu.png', 2),
+		('Azhar Ali', 'Director', null, '/foto-anggota/azhar.png', 3),
+		('Laela Jauhara S.TP', 'PLT General Manager', null, '/foto-anggota/caca.png', 4),
+		('Ghina Ashfia S.H', 'SPI', null, '/foto-anggota/gina.jpeg', 5),
+		('Vacant', 'Operational', 'Posisi Tersedia', null, 6),
+		('Razib Iqbal Effendi S.E', 'Marketing', null, '/foto-anggota/rajib.png', 7),
+		('Rinjani S.E', 'HRGA', null, '/foto-anggota/rinjani.png', 8),
+		('Aryani S.M', 'Finance', null, null, 9),
+		('Total 10 Branch', 'All Branches', null, '/foto-cabang/teluk-dalam.jpg', 10)
+) as v(name, role, bio, photo_url, sort_order)
 where not exists (select 1 from public.management);
 
 insert into public.services (
-	slug, title, short_description, full_description, notes, cta_label, cta_href, sort_order, is_published
+	slug, title, short_description, full_description, notes, image_url, cta_label, cta_href, sort_order, is_published
 ) values
 	(
 		'gadai-elektronik',
@@ -574,6 +591,7 @@ insert into public.services (
 		'Layanan gadai barang elektronik seperti smartphone, laptop, dan perangkat pendukung melalui cabang resmi GIN.',
 		'Setiap barang elektronik melalui pemeriksaan fisik langsung di cabang GIN. Penerimaan dan penilaian akhir mengikuti kebijakan perusahaan.',
 		'Emas tidak diterima.',
+		'/gadgetgin.png',
 		'Pelajari Selengkapnya',
 		'/simulasi?kategori=elektronik',
 		1,
@@ -585,6 +603,7 @@ insert into public.services (
 		'Layanan gadai kendaraan roda dua dan roda empat dengan proses pemeriksaan langsung di jaringan cabang GIN.',
 		'Penerimaan kendaraan serta nilai taksiran akhir ditentukan setelah pemeriksaan fisik dan kelengkapan dokumen sesuai kebijakan perusahaan.',
 		'Emas tidak diterima.',
+		'/mobildanmotor.png',
 		'Pelajari Selengkapnya',
 		'/simulasi?kategori=kendaraan',
 		2,
@@ -718,6 +737,114 @@ from (
 		)
 ) as v(author_name, role_or_branch, rating, message)
 where not exists (select 1 from public.testimonials);
+
+-- ============================================================================
+-- 17. Booking Submissions + Explicit Role Grants (RLS Safe)
+-- ============================================================================
+create table if not exists public.booking_submissions (
+	id uuid primary key default gen_random_uuid(),
+	request_code text not null,
+	customer_name text not null,
+	customer_phone text not null,
+	customer_email text,
+	collateral_category_id integer,
+	loan_product_id integer,
+	collateral_name text not null,
+	collateral_description text,
+	estimated_value numeric(15, 2) not null default 0,
+	requested_loan_amount numeric(15, 2) not null default 0,
+	preferred_branch_id integer,
+	branch_name text,
+	branch_address text,
+	branch_phone text,
+	visit_date date,
+	visit_time_slot text,
+	customer_notes text,
+	photo_urls jsonb not null default '[]'::jsonb,
+	status text not null default 'pending' check (status in ('pending', 'confirmed', 'completed', 'cancelled')),
+	admin_notes text,
+	created_at timestamptz not null default now(),
+	updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_booking_submissions_status_created
+	on public.booking_submissions (status, created_at desc);
+
+create index if not exists idx_booking_submissions_request_code
+	on public.booking_submissions (request_code);
+
+drop trigger if exists trg_booking_submissions_updated_at on public.booking_submissions;
+create trigger trg_booking_submissions_updated_at
+before update on public.booking_submissions
+for each row execute function public.set_updated_at();
+
+alter table public.booking_submissions enable row level security;
+
+drop policy if exists "booking_submissions_public_insert" on public.booking_submissions;
+create policy "booking_submissions_public_insert" on public.booking_submissions
+	for insert with check (true);
+
+drop policy if exists "booking_submissions_admin_read" on public.booking_submissions;
+create policy "booking_submissions_admin_read" on public.booking_submissions
+	for select using (public.is_admin());
+
+drop policy if exists "booking_submissions_admin_update" on public.booking_submissions;
+create policy "booking_submissions_admin_update" on public.booking_submissions
+	for update using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "booking_submissions_admin_delete" on public.booking_submissions;
+create policy "booking_submissions_admin_delete" on public.booking_submissions
+	for delete using (public.is_admin());
+
+drop policy if exists "gin_media_booking_insert" on storage.objects;
+create policy "gin_media_booking_insert" on storage.objects
+	for insert with check (bucket_id = 'gin-media' and name like 'bookings/%');
+
+grant usage on schema public to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
+grant select on
+	public.branches,
+	public.company_profiles,
+	public.company_milestones,
+	public.company_values,
+	public.organization_units,
+	public.management,
+	public.services,
+	public.categories,
+	public.articles,
+	public.simulation_configs,
+	public.media,
+	public.site_settings,
+	public.seo_metadata,
+	public.faqs,
+	public.testimonials
+to anon;
+
+grant insert on public.testimonials to anon;
+grant insert on public.booking_submissions to anon;
+
+grant select, update on public.profiles to authenticated;
+grant select, insert on public.audit_logs to authenticated;
+
+grant select, insert, update, delete on
+	public.branches,
+	public.company_profiles,
+	public.company_milestones,
+	public.company_values,
+	public.organization_units,
+	public.management,
+	public.services,
+	public.categories,
+	public.articles,
+	public.simulation_configs,
+	public.media,
+	public.site_settings,
+	public.seo_metadata,
+	public.faqs,
+	public.testimonials,
+	public.booking_submissions
+to authenticated;
 
 -- ============================================================================
 -- Promosikan superadmin@gadaiintira.web.id (jika sudah dibuat di Auth) menjadi admin

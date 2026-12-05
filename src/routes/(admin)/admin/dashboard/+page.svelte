@@ -2,9 +2,11 @@
 	import {
 		Activity,
 		ArrowRight,
+		Briefcase,
 		Building2,
 		Calculator,
 		CheckCircle2,
+		ClipboardList,
 		Image as ImageIcon,
 		MapPin,
 		Newspaper,
@@ -69,11 +71,16 @@
 
 		<div class="rounded-2xl border border-[#171b19]/10 bg-white p-5">
 			<div class="flex items-center justify-between">
-				<span class="text-xs font-semibold text-[#58635e]">Konfigurasi Simulasi Aktif</span>
-				<Calculator class="h-4 w-4 text-[#c8a96b]" />
+				<span class="text-xs font-semibold text-[#58635e]">Booking Gadai Masuk</span>
+				<ClipboardList class="h-4 w-4 text-[#c8a96b]" />
 			</div>
-			<p class="mt-2 text-3xl font-bold text-[#171b19]">{data.stats.publishedSimulations}</p>
-			<p class="mt-1 text-xs text-[#58635e]">Kategori elektronik / kendaraan</p>
+			<p class="mt-2 text-3xl font-bold text-[#171b19]">{data.stats.pendingBookings}</p>
+			<a
+				href="/admin/booking"
+				class="mt-1 inline-block text-xs font-medium text-[#1e6b50] hover:underline"
+			>
+				Menunggu konfirmasi ({data.stats.totalBookings} total) →
+			</a>
 		</div>
 
 		<div class="rounded-2xl border border-[#171b19]/10 bg-white p-5">
@@ -92,6 +99,16 @@
 			<div class="rounded-2xl border border-[#171b19]/10 bg-white p-5">
 				<h2 class="text-base font-bold text-[#171b19]">Aksi Cepat CMS</h2>
 				<div class="mt-4 grid gap-2.5">
+					<a
+						href="/admin/layanan"
+						class="flex items-center justify-between rounded-xl border border-[#171b19]/10 px-4 py-3 text-sm font-medium hover:border-[#1e6b50] hover:bg-[#eef5f2]"
+					>
+						<span class="flex items-center gap-2.5">
+							<Briefcase class="h-4 w-4 text-[#1e6b50]" />
+							Kelola Layanan ({data.stats.publishedServices}/{data.stats.totalServices})
+						</span>
+						<ArrowRight class="h-4 w-4 text-[#58635e]" />
+					</a>
 					<a
 						href="/admin/cabang"
 						class="flex items-center justify-between rounded-xl border border-[#171b19]/10 px-4 py-3 text-sm font-medium hover:border-[#1e6b50] hover:bg-[#eef5f2]"

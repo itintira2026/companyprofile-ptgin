@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { verifiedFaqs } from '#lib/data/verified-defaults.js';
 import { faqSchema, zodFieldErrors } from '#lib/schemas/cms.js';
 import { recordAuditLog, requireAdmin } from '#lib/services/cms.server.js';
 import type { FaqRecord } from '#lib/types/cms.js';
@@ -7,14 +8,23 @@ import type { FaqRecord } from '#lib/types/cms.js';
 export const load: PageServerLoad = async ({ locals }) => {
 	const { supabase } = await requireAdmin(locals, '/admin/faq');
 
-	const { data } = await supabase
+	const { data, error: dbErr } = await supabase
 		.from('faqs')
 		.select('*')
 		.order('sort_order', { ascending: true })
 		.order('created_at', { ascending: true });
 
+	const permissionDenied = Boolean(dbErr && dbErr.code === '42501');
+
 	return {
-		faqs: (data ?? []) as FaqRecord[]
+		faqs: (dbErr ? verifiedFaqs : (data ?? [])) as FaqRecord[],
+		isFallbackPreview: Boolean(dbErr),
+		permissionDenied,
+		dbError: dbErr
+			? permissionDenied
+				? 'Izin tabel public.faqs (GRANT SELECT/INSERT/UPDATE/DELETE) belum diterapkan di Supabase. Jalankan migrasi supabase/migrations/20261204000014_qa_grants_dedup_and_seeds.sql di Supabase SQL Editor. Data di bawah ini adalah pratinjau data dummy bawaan.'
+				: `Gagal membaca tabel faqs: ${dbErr.message}`
+			: null
 	};
 };
 
@@ -109,5 +119,54 @@ export const actions: Actions = {
 		});
 
 		return { success: 'FAQ berhasil dihapus.' };
+	},
+
+	seedDummyFaqs: async ({ locals }) => {
+		const { supabase, user } = await requireAdmin(locals, '/admin/faq');
+
+		const { data: existing, error: readErr } = await supabase.from('faqs').select('question');
+		if (readErr) {
+			return fail(500, {
+				error: `Gagal mengakses tabel faqs: ${readErr.message}. Pastikan migrasi GRANT 20261204000014 sudah dijalankan.`
+			});
+		}
+
+		const existingQuestions = new Set(
+			(existing ?? []).map((r) =>
+				String((r as { question: string }).question)
+					.trim()
+					.toLowerCase()
+			)
+		);
+		const missing = verifiedFaqs
+			.filter((f) => !existingQuestions.has(f.question.trim().toLowerCase()))
+			.map((f) => ({
+				question: f.question,
+				answer: f.answer,
+				sort_order: f.sort_order,
+				is_published: f.is_published
+			}));
+
+		if (missing.length > 0) {
+			const { error: insErr } = await supabase.from('faqs').insert(missing);
+			if (insErr) {
+				return fail(500, { error: `Gagal memuat FAQ dummy: ${insErr.message}` });
+			}
+		}
+
+		await recordAuditLog(supabase, {
+			actorId: user.id,
+			actorEmail: user.email ?? null,
+			action: 'create',
+			entityType: 'faqs',
+			summary: `Memuat ${missing.length} FAQ dummy ke database`
+		});
+
+		return {
+			success:
+				missing.length === 0
+					? 'Seluruh FAQ dummy bawaan sudah tersedia di database.'
+					: `${missing.length} FAQ dummy berhasil dimuat ke database.`
+		};
 	}
 };

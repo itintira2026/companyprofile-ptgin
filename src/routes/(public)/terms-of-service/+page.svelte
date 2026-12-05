@@ -56,8 +56,10 @@
 			Terms of Service
 		</h1>
 		<p class="mt-3 text-sm leading-relaxed text-[#58635e] sm:text-base">
-			Syarat dan ketentuan penggunaan situs web resmi <strong>PT Gadai Intira Nusantara (GIN)</strong>.
-			Dengan mengakses situs ini, Anda dianggap telah membaca dan menyetujui ketentuan di bawah ini.
+			Syarat dan ketentuan penggunaan situs web resmi <strong>
+				PT Gadai Intira Nusantara (GIN)
+			</strong>. Dengan mengakses situs ini, Anda dianggap telah membaca dan menyetujui ketentuan di
+			bawah ini.
 		</p>
 
 		<div

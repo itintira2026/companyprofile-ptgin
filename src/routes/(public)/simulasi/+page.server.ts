@@ -27,27 +27,27 @@ export interface SimReferenceItem {
 	photo_url?: string | null;
 }
 
-async function fetchJsonCached<T>(
-	cacheKey: string,
-	ttlMs: number,
-	url: string
-): Promise<T | null> {
-	const envelope = await fetchWithCache<{ success?: boolean; data?: T }>(cacheKey, ttlMs, async () => {
-		try {
-			const controller = new AbortController();
-			const timer = setTimeout(() => controller.abort(), 5000);
-			const res = await fetch(url, {
-				headers: { Accept: 'application/json' },
-				signal: controller.signal
-			});
-			clearTimeout(timer);
-			if (!res.ok) return null;
-			const parsed = (await res.json()) as { success?: boolean; data?: T };
-			return parsed.success && parsed.data ? parsed : null;
-		} catch {
-			return null;
+async function fetchJsonCached<T>(cacheKey: string, ttlMs: number, url: string): Promise<T | null> {
+	const envelope = await fetchWithCache<{ success?: boolean; data?: T }>(
+		cacheKey,
+		ttlMs,
+		async () => {
+			try {
+				const controller = new AbortController();
+				const timer = setTimeout(() => controller.abort(), 5000);
+				const res = await fetch(url, {
+					headers: { Accept: 'application/json' },
+					signal: controller.signal
+				});
+				clearTimeout(timer);
+				if (!res.ok) return null;
+				const parsed = (await res.json()) as { success?: boolean; data?: T };
+				return parsed.success && parsed.data ? parsed : null;
+			} catch {
+				return null;
+			}
 		}
-	});
+	);
 	return envelope?.data ?? null;
 }
 
@@ -56,7 +56,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const requestedKategori = url.searchParams.get('kategori')?.toLowerCase() ?? '';
 
 	const [categories, products, items, seo] = await Promise.all([
-		fetchJsonCached<SimCategory[]>('proxy:categories', 5 * 60_000, `${apiBase}/simulation/categories`),
+		fetchJsonCached<SimCategory[]>(
+			'proxy:categories',
+			5 * 60_000,
+			`${apiBase}/simulation/categories`
+		),
 		fetchJsonCached<SimProduct[]>('proxy:products', 5 * 60_000, `${apiBase}/simulation/products`),
 		fetchJsonCached<SimReferenceItem[]>(
 			'proxy:reference-prices:24:all:',

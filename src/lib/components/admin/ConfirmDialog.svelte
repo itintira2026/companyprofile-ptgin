@@ -31,7 +31,9 @@
 		aria-modal="true"
 		aria-labelledby="confirm-dialog-title"
 	>
-		<div class="w-full max-w-md rounded-2xl border border-[#171b19]/10 bg-white p-6 shadow-2xl">
+		<div
+			class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#171b19]/10 bg-white p-6 shadow-2xl"
+		>
 			<div class="flex items-start justify-between gap-4">
 				<div class="flex items-center gap-3">
 					<div

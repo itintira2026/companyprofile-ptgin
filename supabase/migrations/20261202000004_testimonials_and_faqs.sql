@@ -122,3 +122,8 @@ where slug = 'gadai-elektronik' and (image_url is null or image_url = '' or imag
 update public.services
 set image_url = '/mobildanmotor.png'
 where slug = 'gadai-kendaraan' and (image_url is null or image_url = '' or image_url like 'https://images.unsplash.com/%');
+
+-- 6. Grant table permissions so RLS policies work for anon & authenticated
+grant select on public.faqs, public.testimonials to anon;
+grant insert on public.testimonials to anon;
+grant select, insert, update, delete on public.faqs, public.testimonials to authenticated;

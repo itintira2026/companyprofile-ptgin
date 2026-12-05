@@ -1,7 +1,6 @@
 <script lang="ts">
 	import {
 		ExternalLink,
-		Info,
 		LayoutGrid,
 		MapPin,
 		MessageCircle,
@@ -44,8 +43,6 @@
 	let activeBranch = $derived(
 		filteredBranches.find((b) => b.slug === selectedSlug) ?? filteredBranches[0] ?? null
 	);
-
-	let hasAnyMissingAddress = $derived(data.branches.some((b) => !b.address));
 
 	let seoTitle = $derived(data.seo?.title || 'Gadai Intira Nusantara - Lokasi Cabang');
 	let seoDescription = $derived(
@@ -152,18 +149,6 @@
 				</div>
 			</div>
 		</div>
-
-		{#if hasAnyMissingAddress}
-			<p
-				class="mt-4 inline-flex items-start gap-2 rounded-xl border border-[#c8a96b]/35 bg-[#f5efe2]/60 px-3.5 py-2 text-xs leading-relaxed text-[#58635e]"
-			>
-				<Info class="mt-0.5 h-4 w-4 shrink-0 text-[#8c6b2d]" />
-				<span>
-					Alamat jalan lengkap untuk beberapa cabang sedang dalam pembaruan melalui CMS; gunakan
-					tautan Google Maps resmi di setiap kartu cabang untuk navigasi akurat.
-				</span>
-			</p>
-		{/if}
 	</div>
 </section>
 

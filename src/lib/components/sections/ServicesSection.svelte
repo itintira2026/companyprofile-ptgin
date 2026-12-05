@@ -14,7 +14,7 @@
 	let { services }: Props = $props();
 
 	function getServiceImage(service: ServiceRecord, idx: number): string {
-		if (service.image_url && service.image_url.startsWith('/')) {
+		if (service.image_url && !service.image_url.includes('images.unsplash.com')) {
 			return service.image_url;
 		}
 		if (service.slug.includes('kendaraan') || idx === 1) {

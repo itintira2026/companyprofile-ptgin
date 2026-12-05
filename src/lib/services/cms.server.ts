@@ -2,10 +2,14 @@ import { error, redirect } from '@sveltejs/kit';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import {
 	mapStaticBranchesToRecords,
+	verifiedArticles,
+	verifiedCategories,
 	verifiedCompanyProfile,
 	verifiedCompanyValues,
 	verifiedFaqs,
 	verifiedManagement,
+	verifiedMilestones,
+	verifiedOrganizationUnits,
 	verifiedServices,
 	verifiedSiteSettings,
 	verifiedTestimonials
@@ -76,9 +80,9 @@ export async function getLatestPublishedArticles(
 	supabase: SupabaseClient | null,
 	limit = 5
 ): Promise<ArticleRecord[]> {
-	if (!supabase) return [];
-
 	const safeLimit = Math.min(Math.max(limit, 1), 5);
+	if (!supabase) return verifiedArticles.slice(0, safeLimit);
+
 	const { data, error: dbError } = await supabase
 		.from('articles')
 		.select('*, category:categories(*)')
@@ -87,21 +91,49 @@ export async function getLatestPublishedArticles(
 		.order('created_at', { ascending: false })
 		.limit(safeLimit);
 
-	if (dbError || !data) {
-		return [];
+	if (dbError || !data || data.length === 0) {
+		return verifiedArticles.slice(0, safeLimit);
 	}
 
 	return data as ArticleRecord[];
 }
 
 export async function getCategories(supabase: SupabaseClient | null): Promise<CategoryRecord[]> {
-	if (!supabase) return [];
+	if (!supabase) return verifiedCategories;
 	const { data, error: dbError } = await supabase
 		.from('categories')
 		.select('*')
 		.order('name', { ascending: true });
-	if (dbError || !data) return [];
+	if (dbError || !data || data.length === 0) return verifiedCategories;
 	return data as CategoryRecord[];
+}
+
+function filterVerifiedArticles(options: {
+	categorySlug?: string;
+	search?: string;
+	page: number;
+	pageSize: number;
+}) {
+	let list = [...verifiedArticles];
+	if (options.categorySlug) {
+		list = list.filter((a) => a.category?.slug === options.categorySlug);
+	}
+	const q = options.search?.trim().toLowerCase();
+	if (q) {
+		list = list.filter(
+			(a) => a.title.toLowerCase().includes(q) || a.excerpt.toLowerCase().includes(q)
+		);
+	}
+	const total = list.length;
+	const from = (options.page - 1) * options.pageSize;
+	const paged = list.slice(from, from + options.pageSize);
+	return {
+		articles: paged,
+		total,
+		page: options.page,
+		pageSize: options.pageSize,
+		totalPages: Math.max(1, Math.ceil(total / options.pageSize))
+	};
 }
 
 export async function getPublishedArticles(
@@ -118,7 +150,17 @@ export async function getPublishedArticles(
 	const pageSize = Math.min(Math.max(options.pageSize ?? 9, 1), 24);
 
 	if (!supabase) {
-		return { articles: [], total: 0, page, pageSize, totalPages: 1 };
+		return filterVerifiedArticles({ ...options, page, pageSize });
+	}
+
+	// Check if any published articles exist in DB; if none, serve verified dummy articles
+	const { count: anyPublishedCount, error: probeErr } = await supabase
+		.from('articles')
+		.select('id', { count: 'exact', head: true })
+		.eq('status', 'published');
+
+	if (probeErr || !anyPublishedCount) {
+		return filterVerifiedArticles({ ...options, page, pageSize });
 	}
 
 	let categoryId: string | null = null;
@@ -179,7 +221,10 @@ export async function getPublishedArticleBySlug(
 	supabase: SupabaseClient | null,
 	slug: string
 ): Promise<ArticleRecord | null> {
-	if (!supabase || !slug) return null;
+	if (!slug) return null;
+	if (!supabase) {
+		return verifiedArticles.find((a) => a.slug === slug) ?? null;
+	}
 
 	const { data, error: dbError } = await supabase
 		.from('articles')
@@ -188,8 +233,45 @@ export async function getPublishedArticleBySlug(
 		.eq('status', 'published')
 		.maybeSingle();
 
-	if (dbError || !data) return null;
+	if (dbError || !data) {
+		return verifiedArticles.find((a) => a.slug === slug) ?? null;
+	}
 	return data as ArticleRecord;
+}
+
+export async function getFeaturedHomeArticle(
+	supabase: SupabaseClient | null
+): Promise<ArticleRecord | null> {
+	const fallbackFeatured =
+		verifiedArticles.find((a) => a.status === 'published' && a.show_on_home) ?? null;
+
+	if (!supabase) {
+		return fallbackFeatured;
+	}
+
+	const { count: anyPublishedCount, error: probeErr } = await supabase
+		.from('articles')
+		.select('id', { count: 'exact', head: true })
+		.eq('status', 'published');
+
+	if (probeErr || !anyPublishedCount) {
+		return fallbackFeatured;
+	}
+
+	const { data, error: dbError } = await supabase
+		.from('articles')
+		.select('*, category:categories(*)')
+		.eq('status', 'published')
+		.eq('show_on_home', true)
+		.order('updated_at', { ascending: false })
+		.limit(1)
+		.maybeSingle();
+
+	if (dbError) {
+		return fallbackFeatured;
+	}
+
+	return (data as ArticleRecord | null) ?? null;
 }
 
 export async function getRelatedPublishedArticles(
@@ -198,7 +280,9 @@ export async function getRelatedPublishedArticles(
 	categoryId: string | null,
 	limit = 3
 ): Promise<ArticleRecord[]> {
-	if (!supabase) return [];
+	if (!supabase) {
+		return verifiedArticles.filter((a) => a.id !== excludeArticleId).slice(0, limit);
+	}
 
 	let query = supabase
 		.from('articles')
@@ -218,6 +302,19 @@ export async function getRelatedPublishedArticles(
 	return data as ArticleRecord[];
 }
 
+export function deduplicateOrgUnits(units: OrganizationUnitRecord[]): OrganizationUnitRecord[] {
+	const seen = new Set<string>();
+	const unique: OrganizationUnitRecord[] = [];
+	for (const unit of units) {
+		const key = unit.unit_name.trim().toLowerCase();
+		if (!seen.has(key)) {
+			seen.add(key);
+			unique.push(unit);
+		}
+	}
+	return unique;
+}
+
 export async function getCompanyAboutData(supabase: SupabaseClient | null): Promise<{
 	profile: CompanyProfileRecord;
 	milestones: MilestoneRecord[];
@@ -228,9 +325,9 @@ export async function getCompanyAboutData(supabase: SupabaseClient | null): Prom
 	if (!supabase) {
 		return {
 			profile: verifiedCompanyProfile,
-			milestones: [],
+			milestones: verifiedMilestones,
 			values: verifiedCompanyValues,
-			organizationUnits: [],
+			organizationUnits: verifiedOrganizationUnits,
 			management: verifiedManagement
 		};
 	}
@@ -270,13 +367,17 @@ export async function getCompanyAboutData(supabase: SupabaseClient | null): Prom
 			: verifiedCompanyProfile;
 
 	const milestones =
-		!milestonesRes.error && milestonesRes.data ? (milestonesRes.data as MilestoneRecord[]) : [];
+		!milestonesRes.error && milestonesRes.data && milestonesRes.data.length > 0
+			? (milestonesRes.data as MilestoneRecord[])
+			: verifiedMilestones;
 	const values =
 		!valuesRes.error && valuesRes.data && valuesRes.data.length > 0
 			? (valuesRes.data as CompanyValueRecord[])
 			: verifiedCompanyValues;
 	const organizationUnits =
-		!orgRes.error && orgRes.data ? (orgRes.data as OrganizationUnitRecord[]) : [];
+		!orgRes.error && orgRes.data && orgRes.data.length > 0
+			? deduplicateOrgUnits(orgRes.data as OrganizationUnitRecord[])
+			: verifiedOrganizationUnits;
 	const management =
 		!mgmtRes.error && mgmtRes.data && mgmtRes.data.length > 0
 			? (mgmtRes.data as ManagementRecord[])
@@ -301,6 +402,24 @@ export async function getPublishedServices(
 	}
 
 	return data as ServiceRecord[];
+}
+
+export async function getPublishedServiceBySlug(
+	supabase: SupabaseClient | null,
+	slug: string
+): Promise<ServiceRecord | null> {
+	const fallback = verifiedServices.find((s) => s.slug === slug) ?? null;
+	if (!supabase) return fallback;
+
+	const { data, error: dbError } = await supabase
+		.from('services')
+		.select('*')
+		.eq('slug', slug)
+		.eq('is_published', true)
+		.maybeSingle();
+
+	if (dbError || !data) return fallback;
+	return data as ServiceRecord;
 }
 
 export async function getPublishedSimulationConfigs(
@@ -523,10 +642,14 @@ export async function getAdminDashboardStats(supabase: SupabaseClient): Promise<
 	dbReady: boolean;
 	publishedBranches: number;
 	totalBranches: number;
+	publishedServices: number;
+	totalServices: number;
 	publishedArticles: number;
 	draftArticles: number;
 	mediaCount: number;
 	publishedSimulations: number;
+	pendingBookings: number;
+	totalBookings: number;
 	recentLogs: AuditLogRecord[];
 }> {
 	const dbReady = await checkDatabaseReady(supabase);
@@ -535,42 +658,65 @@ export async function getAdminDashboardStats(supabase: SupabaseClient): Promise<
 			dbReady: false,
 			publishedBranches: 0,
 			totalBranches: 0,
+			publishedServices: 0,
+			totalServices: 0,
 			publishedArticles: 0,
 			draftArticles: 0,
 			mediaCount: 0,
 			publishedSimulations: 0,
+			pendingBookings: 0,
+			totalBookings: 0,
 			recentLogs: []
 		};
 	}
 
-	const [pubBranchRes, allBranchRes, pubArtRes, draftArtRes, mediaRes, simRes, logsRes] =
-		await Promise.all([
-			supabase
-				.from('branches')
-				.select('id', { count: 'exact', head: true })
-				.eq('is_published', true),
-			supabase.from('branches').select('id', { count: 'exact', head: true }),
-			supabase
-				.from('articles')
-				.select('id', { count: 'exact', head: true })
-				.eq('status', 'published'),
-			supabase.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'draft'),
-			supabase.from('media').select('id', { count: 'exact', head: true }),
-			supabase
-				.from('simulation_configs')
-				.select('id', { count: 'exact', head: true })
-				.eq('is_published', true),
-			supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(10)
-		]);
+	const [
+		pubBranchRes,
+		allBranchRes,
+		pubSvcRes,
+		allSvcRes,
+		pubArtRes,
+		draftArtRes,
+		mediaRes,
+		simRes,
+		pendingBookingRes,
+		allBookingRes,
+		logsRes
+	] = await Promise.all([
+		supabase.from('branches').select('id', { count: 'exact', head: true }).eq('is_published', true),
+		supabase.from('branches').select('id', { count: 'exact', head: true }),
+		supabase.from('services').select('id', { count: 'exact', head: true }).eq('is_published', true),
+		supabase.from('services').select('id', { count: 'exact', head: true }),
+		supabase
+			.from('articles')
+			.select('id', { count: 'exact', head: true })
+			.eq('status', 'published'),
+		supabase.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'draft'),
+		supabase.from('media').select('id', { count: 'exact', head: true }),
+		supabase
+			.from('simulation_configs')
+			.select('id', { count: 'exact', head: true })
+			.eq('is_published', true),
+		supabase
+			.from('booking_submissions')
+			.select('id', { count: 'exact', head: true })
+			.eq('status', 'pending'),
+		supabase.from('booking_submissions').select('id', { count: 'exact', head: true }),
+		supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(10)
+	]);
 
 	return {
 		dbReady: true,
 		publishedBranches: pubBranchRes.count ?? 0,
 		totalBranches: allBranchRes.count ?? 0,
+		publishedServices: pubSvcRes.count ?? 0,
+		totalServices: allSvcRes.count ?? 0,
 		publishedArticles: pubArtRes.count ?? 0,
 		draftArticles: draftArtRes.count ?? 0,
 		mediaCount: mediaRes.count ?? 0,
 		publishedSimulations: simRes.count ?? 0,
+		pendingBookings: pendingBookingRes.error ? 0 : (pendingBookingRes.count ?? 0),
+		totalBookings: allBookingRes.error ? 0 : (allBookingRes.count ?? 0),
 		recentLogs: (logsRes.data ?? []) as AuditLogRecord[]
 	};
 }

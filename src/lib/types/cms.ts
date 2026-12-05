@@ -117,6 +117,7 @@ export interface ArticleRecord {
 	featured_image_url: string | null;
 	author_name: string;
 	status: 'draft' | 'published';
+	show_on_home?: boolean;
 	published_at: string | null;
 	seo_title: string | null;
 	seo_description: string | null;
@@ -212,5 +213,33 @@ export interface TestimonialRecord {
 	message: string;
 	is_published: boolean;
 	created_at?: string;
+	updated_at?: string;
+}
+
+export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
+
+export interface BookingSubmissionRecord {
+	id: string;
+	request_code: string;
+	customer_name: string;
+	customer_phone: string;
+	customer_email: string | null;
+	collateral_category_id: number | null;
+	loan_product_id: number | null;
+	collateral_name: string;
+	collateral_description: string | null;
+	estimated_value: number;
+	requested_loan_amount: number;
+	preferred_branch_id: number | null;
+	branch_name: string | null;
+	branch_address: string | null;
+	branch_phone: string | null;
+	visit_date: string | null;
+	visit_time_slot: string | null;
+	customer_notes: string | null;
+	photo_urls: string[];
+	status: BookingStatus;
+	admin_notes: string | null;
+	created_at: string;
 	updated_at?: string;
 }

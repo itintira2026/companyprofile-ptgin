@@ -180,7 +180,7 @@
 		<!-- Modal Card -->
 		<div
 			transition:scale={{ duration: 200, start: 0.96 }}
-			class="relative z-10 w-full max-w-md overflow-hidden rounded-[2rem] border border-[#171b19]/10 bg-white p-6 shadow-[0_32px_80px_rgba(15,53,40,0.32)] sm:p-8"
+			class="relative z-10 max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[2rem] border border-[#171b19]/10 bg-white p-6 shadow-[0_32px_80px_rgba(15,53,40,0.32)] sm:p-8"
 		>
 			<div class="flex items-start justify-between gap-4">
 				<div>
@@ -269,7 +269,11 @@
 				<div>
 					<span class="mb-1.5 block text-xs font-semibold text-[#171b19]">Penilaian Anda</span>
 					<input type="hidden" name="rating" value={rating} />
-					<div class="flex items-center gap-1.5" role="radiogroup" aria-label="Pilih rating bintang">
+					<div
+						class="flex items-center gap-1.5"
+						role="radiogroup"
+						aria-label="Pilih rating bintang"
+					>
 						{#each [1, 2, 3, 4, 5] as star (star)}
 							<button
 								type="button"

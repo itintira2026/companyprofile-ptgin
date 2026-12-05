@@ -19,7 +19,7 @@
 
 	let { branches, serviceRegion }: Props = $props();
 
-	const AUTOPLAY_MS = 1600;
+	const AUTOPLAY_MS = 3500;
 
 	// Order 10 branch slides so /foto-cabang/teluk-dalam.jpg is ALWAYS the first (default) slide
 	let slides = $derived.by<HeroSlide[]>(() => {
@@ -93,7 +93,15 @@
 	});
 
 	$effect(() => {
-		if (typeof window === 'undefined' || isPaused || dragging || slides.length <= 1) return;
+		if (
+			typeof window === 'undefined' ||
+			reducedMotion ||
+			isPaused ||
+			dragging ||
+			slides.length <= 1
+		) {
+			return;
+		}
 		const timer = window.setInterval(() => {
 			goNext();
 		}, AUTOPLAY_MS);
@@ -155,7 +163,7 @@
 				</a>
 
 				<a
-					href="/simulasi-gadai"
+					href="/simulasi"
 					class="group inline-flex items-center gap-2.5 rounded-full border border-[#171b19]/15 bg-white px-7 py-3.5 text-sm font-semibold text-[#171b19] shadow-[0_4px_14px_rgba(23,27,25,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1e6b50] hover:bg-[#eef5f2] hover:text-[#1e6b50]"
 				>
 					<span>Simulasi Gadai</span>
@@ -167,27 +175,31 @@
 
 			<div
 				data-hero-item
-				class="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-[#171b19]/10 pt-6"
+				class="mt-10 grid max-w-lg grid-cols-3 gap-2.5 border-t border-[#171b19]/10 pt-6 sm:gap-4"
 			>
 				<div>
 					<p class="text-xl font-bold tracking-tight text-[#171b19] sm:text-2xl">
 						{branches.length}
 					</p>
-					<p class="mt-0.5 text-[11px] font-semibold tracking-wider text-[#58635e] uppercase">
+					<p
+						class="mt-0.5 text-[10px] font-semibold tracking-wider text-[#58635e] uppercase sm:text-[11px]"
+					>
 						Cabang Resmi
 					</p>
 				</div>
-				<div class="border-l border-[#171b19]/10 pl-4">
+				<div class="border-l border-[#171b19]/10 pl-2.5 sm:pl-4">
 					<p class="text-xl font-bold tracking-tight text-[#1e6b50] sm:text-2xl">100%</p>
-					<p class="mt-0.5 text-[11px] font-semibold tracking-wider text-[#58635e] uppercase">
+					<p
+						class="mt-0.5 text-[10px] font-semibold tracking-wider text-[#58635e] uppercase sm:text-[11px]"
+					>
 						Cek Fisik Langsung
 					</p>
 				</div>
-				<div class="border-l border-[#171b19]/10 pl-4">
+				<div class="border-l border-[#171b19]/10 pl-2.5 sm:pl-4">
 					<p class="text-xs leading-snug font-semibold text-[#171b19] sm:text-sm">
 						{serviceRegion}
 					</p>
-					<p class="mt-0.5 text-[11px] text-[#58635e]">Emas tidak diterima</p>
+					<p class="mt-0.5 text-[10px] text-[#58635e] sm:text-[11px]">Emas tidak diterima</p>
 				</div>
 			</div>
 		</div>
@@ -236,7 +248,7 @@
 						<img
 							src="/piko.png"
 							alt="Maskot Piko Gadai Intira Nusantara"
-							loading="eager"
+							loading="lazy"
 							decoding="async"
 							class={cn(
 								'absolute inset-0 h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(15,53,40,0.22)] transition-all duration-300',
@@ -246,7 +258,7 @@
 						<img
 							src="/pikogift.gif"
 							alt="Animasi Piko menyapa"
-							loading="eager"
+							loading="lazy"
 							decoding="async"
 							class={cn(
 								'absolute inset-0 h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(15,53,40,0.22)] transition-all duration-300',

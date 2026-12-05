@@ -3,6 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { testimonialPublicSchema, zodFieldErrors } from '#lib/schemas/cms.js';
 import {
 	getCompanyAboutData,
+	getFeaturedHomeArticle,
 	getPublishedBranches,
 	getPublishedFaqs,
 	getPublishedServices,
@@ -12,15 +13,17 @@ import {
 } from '#lib/services/cms.server.js';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	const [branches, aboutData, services, siteSettings, seo, faqs, testimonials] = await Promise.all([
-		getPublishedBranches(locals.supabase),
-		getCompanyAboutData(locals.supabase),
-		getPublishedServices(locals.supabase),
-		getSiteSettings(locals.supabase),
-		getSeoMetadata(locals.supabase, '/'),
-		getPublishedFaqs(locals.supabase),
-		getPublishedTestimonials(locals.supabase)
-	]);
+	const [branches, aboutData, services, siteSettings, seo, faqs, testimonials, featuredArticle] =
+		await Promise.all([
+			getPublishedBranches(locals.supabase),
+			getCompanyAboutData(locals.supabase),
+			getPublishedServices(locals.supabase),
+			getSiteSettings(locals.supabase),
+			getSeoMetadata(locals.supabase, '/'),
+			getPublishedFaqs(locals.supabase),
+			getPublishedTestimonials(locals.supabase),
+			getFeaturedHomeArticle(locals.supabase)
+		]);
 
 	const primaryValue =
 		aboutData.values.find((v) => v.is_primary)?.title ??
@@ -35,7 +38,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		siteSettings,
 		seo,
 		faqs,
-		testimonials
+		testimonials,
+		featuredArticle
 	};
 };
 

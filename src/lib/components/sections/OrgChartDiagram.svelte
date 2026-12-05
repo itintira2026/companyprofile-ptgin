@@ -134,19 +134,19 @@
 	<div
 		data-reveal
 		data-reveal-delay={delay}
-		class="group relative flex min-h-[124px] items-center gap-3.5 rounded-2xl border bg-white p-3 shadow-[0_10px_28px_-14px_rgba(15,53,40,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1e6b50]/45 hover:shadow-[0_16px_36px_-14px_rgba(15,53,40,0.24)] {isVacant
+		class="group relative flex min-h-[156px] items-center gap-4 rounded-2xl border bg-white p-4 shadow-[0_12px_32px_-14px_rgba(15,53,40,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1e6b50]/45 hover:shadow-[0_18px_40px_-14px_rgba(15,53,40,0.26)] sm:min-h-[172px] sm:gap-5 sm:p-4.5 {isVacant
 			? 'border-dashed border-[#c8a96b]/70 bg-[#faf8f4]'
 			: 'border-[#1e6b50]/20'}"
 	>
 		<!-- Left Photo / Minimalist Fallback Container (strictly object-fit: contain, larger & uncropped) -->
 		<div
-			class="flex h-28 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#171b19]/8 bg-[#f6f8f7] p-0.5 sm:h-32 sm:w-24"
+			class="flex h-36 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#171b19]/8 bg-[#f6f8f7] p-1 sm:h-40 sm:w-32"
 		>
 			{#if isBranches}
 				<span
-					class="flex h-12 w-12 items-center justify-center rounded-full bg-[#eef5f2] text-[#1e6b50]"
+					class="flex h-14 w-14 items-center justify-center rounded-full bg-[#eef5f2] text-[#1e6b50]"
 				>
-					<Building2 class="h-6 w-6" />
+					<Building2 class="h-7 w-7" />
 				</span>
 			{:else if person.photo_url && !brokenPhotos[person.id]}
 				<img
@@ -159,9 +159,9 @@
 				/>
 			{:else}
 				<span
-					class="flex h-12 w-12 items-center justify-center rounded-full bg-[#eef5f2] text-[#1e6b50]"
+					class="flex h-14 w-14 items-center justify-center rounded-full bg-[#eef5f2] text-[#1e6b50]"
 				>
-					<User class="h-6 w-6" />
+					<User class="h-7 w-7" />
 				</span>
 			{/if}
 		</div>
@@ -169,15 +169,15 @@
 		<!-- Right Role + Name -->
 		<div class="min-w-0 flex-1 pr-1">
 			<span
-				class="inline-block rounded-lg bg-gradient-to-r from-[#0f3528] to-[#1e6b50] px-2.5 py-1 text-[10px] leading-tight font-bold tracking-wider text-[#f0ddb4] uppercase shadow-2xs"
+				class="inline-block rounded-lg bg-gradient-to-r from-[#0f3528] to-[#1e6b50] px-3 py-1.5 text-[11px] leading-tight font-bold tracking-wider text-[#f0ddb4] uppercase shadow-2xs sm:text-xs"
 			>
 				{person.role}
 			</span>
-			<p class="mt-2 text-xs leading-snug font-bold text-[#171b19] sm:text-sm">
+			<p class="mt-2.5 text-sm leading-snug font-bold text-[#171b19] sm:text-base lg:text-[17px]">
 				{isVacant ? 'Vacant' : person.name}
 			</p>
 			{#if isVacant}
-				<p class="mt-0.5 text-[10px] font-medium text-[#8c6b2d]">Posisi Tersedia</p>
+				<p class="mt-1 text-xs font-medium text-[#8c6b2d]">Posisi Tersedia</p>
 			{/if}
 		</div>
 	</div>
@@ -190,12 +190,12 @@
 
 <div class="overflow-x-auto pb-4">
 	<div
-		class="mx-auto min-w-[1040px] rounded-[2rem] border border-[#1e6b50]/14 bg-gradient-to-b from-[#faf8f4] via-white to-[#f6f8f7] p-6 shadow-[0_24px_60px_-26px_rgba(15,53,40,0.16)] sm:p-8 lg:p-10"
+		class="mx-auto min-w-[1180px] rounded-[2rem] border border-[#1e6b50]/14 bg-gradient-to-b from-[#faf8f4] via-white to-[#f6f8f7] p-6 shadow-[0_24px_60px_-26px_rgba(15,53,40,0.16)] sm:p-8 lg:p-10"
 	>
 		<!-- TOP HIERARCHY: 4 Vertical Spine Nodes + Geometrically Aligned Side SPI -->
 		<div class="flex flex-col items-center">
 			<!-- 1. Pemegang Saham Pengendali -->
-			<div class="w-full max-w-[330px]">
+			<div class="w-full max-w-[390px]">
 				{@render orgNode(psp, 0.04)}
 			</div>
 
@@ -203,7 +203,7 @@
 			<div class="org-line-v h-6 w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
 
 			<!-- Rows 2 & 3 + Side SPI (3-column grid so connectors always align regardless of card height) -->
-			<div class="grid w-full grid-cols-[1fr_330px_1fr] grid-rows-[auto_24px_auto]">
+			<div class="grid w-full grid-cols-[1fr_390px_1fr] grid-rows-[auto_24px_auto]">
 				<!-- Komisaris Card (Row 1, Col 2) -->
 				<div class="col-start-2 row-start-1">
 					{@render orgNode(komisaris, 0.1)}
@@ -235,9 +235,9 @@
 
 				<!-- SPI Card centered vertically spanning Rows 1..3 in Col 3 -->
 				<div
-					class="relative z-10 col-start-3 row-span-3 row-start-1 flex items-center justify-center pl-6 pr-2"
+					class="relative z-10 col-start-3 row-span-3 row-start-1 flex items-center justify-center pr-2 pl-6"
 				>
-					<div class="w-full max-w-[300px]">
+					<div class="w-full max-w-[360px]">
 						{@render orgNode(spi, 0.18)}
 					</div>
 				</div>
@@ -247,7 +247,7 @@
 			<div class="org-line-v h-6 w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
 
 			<!-- 4. PLT General Manager -->
-			<div class="w-full max-w-[330px]">
+			<div class="w-full max-w-[390px]">
 				{@render orgNode(pltGm, 0.22)}
 			</div>
 		</div>
@@ -268,22 +268,34 @@
 				<div class="relative z-10 grid grid-cols-4 gap-4">
 					<!-- Col 1: Operational -->
 					<div class="relative h-7">
-						<div class="absolute top-0 right-[-8px] left-1/2 h-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
+						<div
+							class="absolute top-0 right-[-8px] left-1/2 h-0.5 bg-[#1e6b50]"
+							aria-hidden="true"
+						></div>
 						<div class="mx-auto h-full w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
 					</div>
 					<!-- Col 2: Marketing -->
 					<div class="relative h-7">
-						<div class="absolute top-0 right-[-8px] left-[-8px] h-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
+						<div
+							class="absolute top-0 right-[-8px] left-[-8px] h-0.5 bg-[#1e6b50]"
+							aria-hidden="true"
+						></div>
 						<div class="mx-auto h-full w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
 					</div>
 					<!-- Col 3: HRGA -->
 					<div class="relative h-7">
-						<div class="absolute top-0 right-[-8px] left-[-8px] h-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
+						<div
+							class="absolute top-0 right-[-8px] left-[-8px] h-0.5 bg-[#1e6b50]"
+							aria-hidden="true"
+						></div>
 						<div class="mx-auto h-full w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
 					</div>
 					<!-- Col 4: Finance -->
 					<div class="relative h-7">
-						<div class="absolute top-0 right-1/2 left-[-8px] h-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
+						<div
+							class="absolute top-0 right-1/2 left-[-8px] h-0.5 bg-[#1e6b50]"
+							aria-hidden="true"
+						></div>
 						<div class="mx-auto h-full w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
 					</div>
 				</div>
@@ -301,22 +313,34 @@
 					<!-- Col 1 -->
 					<div class="relative h-7">
 						<div class="mx-auto h-full w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
-						<div class="absolute right-[-8px] bottom-0 left-1/2 h-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
+						<div
+							class="absolute right-[-8px] bottom-0 left-1/2 h-0.5 bg-[#1e6b50]"
+							aria-hidden="true"
+						></div>
 					</div>
 					<!-- Col 2 -->
 					<div class="relative h-7">
 						<div class="mx-auto h-full w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
-						<div class="absolute right-[-8px] bottom-0 left-[-8px] h-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
+						<div
+							class="absolute right-[-8px] bottom-0 left-[-8px] h-0.5 bg-[#1e6b50]"
+							aria-hidden="true"
+						></div>
 					</div>
 					<!-- Col 3 -->
 					<div class="relative h-7">
 						<div class="mx-auto h-full w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
-						<div class="absolute right-[-8px] bottom-0 left-[-8px] h-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
+						<div
+							class="absolute right-[-8px] bottom-0 left-[-8px] h-0.5 bg-[#1e6b50]"
+							aria-hidden="true"
+						></div>
 					</div>
 					<!-- Col 4 -->
 					<div class="relative h-7">
 						<div class="mx-auto h-full w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
-						<div class="absolute right-1/2 bottom-0 left-[-8px] h-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
+						<div
+							class="absolute right-1/2 bottom-0 left-[-8px] h-0.5 bg-[#1e6b50]"
+							aria-hidden="true"
+						></div>
 					</div>
 				</div>
 			</div>
@@ -325,14 +349,16 @@
 			<div class="org-line-v h-6 w-0.5 bg-[#1e6b50]" aria-hidden="true"></div>
 
 			<!-- BOTTOM NODE: ALL BRANCHES -->
-			<div class="relative z-10 w-full max-w-[310px]">
+			<div class="relative z-10 w-full max-w-[370px]">
 				{@render orgNode(allBranches, 0.52, true)}
 			</div>
 
 			<!-- Any extra members added via Admin CRUD -->
 			{#if extraMembers.length > 0}
 				<div class="mt-8 w-full border-t border-[#1e6b50]/12 pt-6">
-					<p class="mb-4 text-center text-[11px] font-bold tracking-[0.14em] text-[#1e6b50] uppercase">
+					<p
+						class="mb-4 text-center text-[11px] font-bold tracking-[0.14em] text-[#1e6b50] uppercase"
+					>
 						Anggota Tambahan
 					</p>
 					<div class="grid grid-cols-4 gap-4">

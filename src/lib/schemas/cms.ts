@@ -144,6 +144,33 @@ export const managementSchema = z.object({
 	is_published: z.boolean().default(true)
 });
 
+export const serviceSchema = z.object({
+	id: optionalTrimmedString(80),
+	slug: z
+		.string()
+		.trim()
+		.min(2, 'Slug layanan wajib diisi.')
+		.max(80)
+		.regex(/^[a-z0-9-]+$/, 'Slug layanan hanya boleh huruf kecil, angka, dan tanda hubung.'),
+	title: z.string().trim().min(3, 'Nama layanan minimal 3 karakter.').max(120),
+	short_description: z.string().trim().min(10, 'Deskripsi singkat minimal 10 karakter.').max(400),
+	full_description: z.string().trim().min(15, 'Deskripsi lengkap minimal 15 karakter.').max(3000),
+	notes: optionalTrimmedString(300),
+	image_url: optionalUrl,
+	cta_label: z.string().trim().min(2, 'Label tombol CTA wajib diisi.').max(80),
+	cta_href: z
+		.string()
+		.trim()
+		.min(1, 'Tautan CTA wajib diisi.')
+		.max(250)
+		.refine(
+			(val) => val.startsWith('/') || val.startsWith('https://') || val.startsWith('http://'),
+			{ message: 'Tautan CTA harus diawali / atau https://' }
+		),
+	sort_order: z.coerce.number().int().min(0).max(999).default(0),
+	is_published: z.boolean().default(true)
+});
+
 export const categorySchema = z.object({
 	id: optionalTrimmedString(80),
 	name: z.string().trim().min(2, 'Nama kategori wajib diisi.').max(80),
@@ -171,6 +198,7 @@ export const articleSchema = z.object({
 	featured_image_url: optionalUrl,
 	author_name: z.string().trim().min(2, 'Nama penulis wajib diisi.').max(120),
 	status: z.enum(['draft', 'published']).default('draft'),
+	show_on_home: z.boolean().default(false),
 	published_at: optionalTrimmedString(40),
 	seo_title: optionalTrimmedString(160),
 	seo_description: optionalTrimmedString(320)
@@ -265,7 +293,12 @@ export const faqSchema = z.object({
 export const testimonialPublicSchema = z.object({
 	author_name: z.string().trim().min(2, 'Nama lengkap minimal 2 karakter.').max(100),
 	role_or_branch: optionalTrimmedString(120),
-	rating: z.coerce.number().int().min(1, 'Rating minimal 1.').max(5, 'Rating maksimal 5.').default(5),
+	rating: z.coerce
+		.number()
+		.int()
+		.min(1, 'Rating minimal 1.')
+		.max(5, 'Rating maksimal 5.')
+		.default(5),
 	message: z.string().trim().min(10, 'Pesan testimoni minimal 10 karakter.').max(1000)
 });
 

@@ -8,7 +8,7 @@ let vite;
 before(async () => {
 	vite = await createServer({
 		configFile: './vite.config.ts',
-		server: { middlewareMode: true },
+		server: { middlewareMode: true, hmr: false },
 		appType: 'custom'
 	});
 });
@@ -17,7 +17,7 @@ after(async () => {
 	await vite?.close();
 });
 
-test('homepage renders headline, brand value, services, branch locator, and news empty state', async () => {
+test('homepage renders headline, brand value, services, branch locator, testimonials, and FAQs', async () => {
 	const { load } = await vite.ssrLoadModule('/src/routes/(public)/+page.server.ts');
 	const { default: Homepage } = await vite.ssrLoadModule('/src/routes/(public)/+page.svelte');
 	const { render } = await vite.ssrLoadModule('svelte/server');
@@ -28,20 +28,20 @@ test('homepage renders headline, brand value, services, branch locator, and news
 
 	assert.match(body, /Solusi Dana Cepat/);
 	assert.match(body, /Lebih Dekat dengan Anda\./);
+	assert.match(body, /href="\/simulasi"/);
+	assert.doesNotMatch(body, /href="\/simulasi-gadai"/);
 	assert.match(body, /Tumbuh bersama, belajar bersama, sejahtera bersama\./);
 	assert.match(body, /Gadai Elektronik/);
 	assert.match(body, /Gadai Kendaraan/);
 	assert.match(body, /Emas tidak diterima/);
-	assert.match(body, /Temukan Cabang GIN Terdekat/);
-	assert.match(body, /Kabar dan Informasi GIN\./);
-	assert.match(body, /Belum ada berita yang dipublikasikan/);
+	assert.match(body, /Lokasi Cabang Resmi GIN/);
+	assert.match(body, /Pertanyaan yang Sering Diajukan/);
 	assert.match(body, /src="\/gaspolnobg\.png"/);
-	assert.match(body, /src="\/foto-cabang\/perdagangan\.jpg"/);
 	assert.match(rendered, /Gadai Intira Nusantara/);
 	assert.doesNotMatch(rendered, /Gadai Inti Nusantara|Gadai Inti Tra Nusantara/i);
 });
 
-test('hero carousel declares a single autoplay interval', async () => {
+test('hero carousel declares a single autoplay interval and respects reduced motion', async () => {
 	const source = await readFile(
 		new URL('../src/lib/components/sections/HeroSection.svelte', import.meta.url),
 		'utf8'
@@ -49,6 +49,7 @@ test('hero carousel declares a single autoplay interval', async () => {
 	const declarations = source.match(/const\s+AUTOPLAY_MS\s*=/g) ?? [];
 
 	assert.equal(declarations.length, 1);
+	assert.match(source, /reducedMotion/);
 });
 
 test('global keyboard focus indicator has a contrasting ring on light and emerald backgrounds', async () => {

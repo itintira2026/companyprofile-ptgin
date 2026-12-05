@@ -28,8 +28,9 @@
 			{#each words.split(/\s+/).filter(Boolean) as word, idx (`${word}-${idx}`)}
 				<Motion let:motion {variants} custom={idx + 1} initial="hidden" animate="visible">
 					<span use:motion class={cn(wordClass)}>
-						{word}{' '}
+						{word}
 					</span>
+					&nbsp;
 				</Motion>
 			{/each}
 		</div>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Calculator, History, ShieldAlert } from '@lucide/svelte';
+	import { Calculator, CheckCircle2, History, ShieldAlert, Sparkles } from '@lucide/svelte';
 	import type { PageProps } from './$types';
 	import ConfirmDialog from '#lib/components/admin/ConfirmDialog.svelte';
 	import ToastBanner from '#lib/components/admin/ToastBanner.svelte';
@@ -66,11 +66,24 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<div>
-		<h1 class="text-2xl font-bold tracking-tight text-[#171b19]">Konfigurasi Simulasi Gadai</h1>
-		<p class="mt-1 text-sm text-[#58635e]">
-			Kelola parameter resmi simulasi gadai. Perubahan bersifat sensitif dan memerlukan konfirmasi.
-		</p>
+	<div class="flex flex-wrap items-center justify-between gap-4">
+		<div>
+			<h1 class="text-2xl font-bold tracking-tight text-[#171b19]">Konfigurasi Simulasi Gadai</h1>
+			<p class="mt-1 text-sm text-[#58635e]">
+				Kelola parameter resmi simulasi gadai ({data.configs.length}/2 kategori tersimpan di
+				database).
+			</p>
+		</div>
+
+		<form method="POST" action="?/seedDefaultConfigs" use:enhance>
+			<button
+				type="submit"
+				class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1e6b50]/25 bg-[#eef5f2] px-4 py-2.5 text-xs font-semibold text-[#1e6b50] transition-colors hover:bg-[#1e6b50] hover:text-white"
+			>
+				<Sparkles class="h-3.5 w-3.5" />
+				<span>Muat Parameter Standar (2 Kategori)</span>
+			</button>
+		</form>
 	</div>
 
 	<ToastBanner type="success" message={form?.success} />
@@ -90,16 +103,23 @@
 		</div>
 	</div>
 
-	<div class="flex gap-2">
+	<div class="flex flex-wrap gap-2">
 		{#each ['elektronik', 'kendaraan'] as cat (cat)}
+			{@const savedCfg = data.configs.find((c) => c.category === cat)}
 			<button
 				type="button"
 				onclick={() => (selectedCategory = cat as 'elektronik' | 'kendaraan')}
-				class="rounded-full px-5 py-2 text-xs font-semibold capitalize {selectedCategory === cat
+				class="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold capitalize {selectedCategory ===
+				cat
 					? 'bg-[#1e6b50] text-white'
 					: 'border border-[#171b19]/12 bg-white text-[#58635e]'}"
 			>
-				Kategori {cat}
+				<span>Kategori {cat}</span>
+				{#if savedCfg?.is_published}
+					<CheckCircle2
+						class="h-3.5 w-3.5 {selectedCategory === cat ? 'text-[#e6d3a7]' : 'text-[#1e6b50]'}"
+					/>
+				{/if}
 			</button>
 		{/each}
 	</div>

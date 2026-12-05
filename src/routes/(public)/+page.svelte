@@ -8,6 +8,7 @@
 	import HeroSection from '#lib/components/sections/HeroSection.svelte';
 	import ServicesSection from '#lib/components/sections/ServicesSection.svelte';
 	import TestimonialSection from '#lib/components/sections/TestimonialSection.svelte';
+	import WhatsNewModal from '#lib/components/sections/WhatsNewModal.svelte';
 	import SeoHead from '#lib/components/ui/SeoHead.svelte';
 	import {
 		createHeroEntrance,
@@ -53,18 +54,13 @@
 />
 
 <div bind:this={pageContainer}>
-	<HeroSection
-		branches={data.branches}
-		serviceRegion={data.siteSettings.service_region}
-	/>
+	<HeroSection branches={data.branches} serviceRegion={data.siteSettings.service_region} />
 	<GaspolSection settings={data.siteSettings} />
 	<AboutSection profile={data.companyProfile} primaryValue={data.primaryValue} />
 	<ServicesSection services={data.services} />
 	<BranchLocatorSection branches={data.branches} serviceRegion={data.siteSettings.service_region} />
-	<TestimonialSection
-		testimonials={data.testimonials}
-		branches={data.branches}
-		{form}
-	/>
+	<TestimonialSection testimonials={data.testimonials} branches={data.branches} {form} />
 	<FaqSection faqs={data.faqs} />
 </div>
+
+<WhatsNewModal article={data.featuredArticle} />

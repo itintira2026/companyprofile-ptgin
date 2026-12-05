@@ -180,7 +180,7 @@
 	{/if}
 </div>
 
-<form method="POST" action="?/delete" bind:this={deleteFormEl} class="hidden">
+<form method="POST" action="?/delete" use:enhance bind:this={deleteFormEl} class="hidden">
 	<input type="hidden" name="id" value={deleteTarget?.id ?? ''} />
 	<input type="hidden" name="storage_path" value={deleteTarget?.storage_path ?? ''} />
 	<input type="hidden" name="file_name" value={deleteTarget?.file_name ?? ''} />

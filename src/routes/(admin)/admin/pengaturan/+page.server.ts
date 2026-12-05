@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
-import { verifiedSiteSettings } from '#lib/data/verified-defaults.js';
+import { verifiedSeoMetadata, verifiedSiteSettings } from '#lib/data/verified-defaults.js';
 import { seoMetadataSchema, siteSettingsSchema, zodFieldErrors } from '#lib/schemas/cms.js';
 import { recordAuditLog, requireAdmin } from '#lib/services/cms.server.js';
 import type { SeoMetadataRecord, SiteSettingsRecord } from '#lib/types/cms.js';
@@ -104,7 +104,8 @@ export const actions: Actions = {
 
 		if (!parsed.success) {
 			return fail(400, {
-				error: 'Format tautan media sosial belum valid. Pastikan URL diawali https:// dan format email benar.',
+				error:
+					'Format tautan media sosial belum valid. Pastikan URL diawali https:// dan format email benar.',
 				fieldErrors: zodFieldErrors(parsed.error)
 			});
 		}
@@ -203,5 +204,57 @@ export const actions: Actions = {
 		});
 
 		return { success: `Metadata SEO untuk "${parsed.data.route_path}" berhasil disimpan.` };
+	},
+
+	deleteSeo: async ({ request, locals }) => {
+		const { supabase, user } = await requireAdmin(locals, '/admin/pengaturan');
+		const formData = await request.formData();
+		const id = String(formData.get('id') ?? '').trim();
+		const routePath = String(formData.get('route_path') ?? '').trim();
+		if (!id) return fail(400, { error: 'ID metadata SEO tidak ditemukan.' });
+
+		const { error: delErr } = await supabase.from('seo_metadata').delete().eq('id', id);
+		if (delErr) return fail(500, { error: `Gagal menghapus SEO: ${delErr.message}` });
+
+		await recordAuditLog(supabase, {
+			actorId: user.id,
+			actorEmail: user.email ?? null,
+			action: 'delete',
+			entityType: 'seo_metadata',
+			entityId: id,
+			summary: `Menghapus override SEO untuk rute ${routePath || id}`
+		});
+
+		return { success: `Override SEO untuk "${routePath}" berhasil dihapus.` };
+	},
+
+	seedDefaultSeo: async ({ locals }) => {
+		const { supabase, user } = await requireAdmin(locals, '/admin/pengaturan');
+
+		const payloads = verifiedSeoMetadata.map((item) => ({
+			route_path: item.route_path,
+			title: item.title,
+			description: item.description,
+			og_image_url: item.og_image_url,
+			canonical_path: item.canonical_path
+		}));
+
+		const { error: upsertErr } = await supabase
+			.from('seo_metadata')
+			.upsert(payloads, { onConflict: 'route_path' });
+
+		if (upsertErr) {
+			return fail(500, { error: `Gagal memuat SEO standar: ${upsertErr.message}` });
+		}
+
+		await recordAuditLog(supabase, {
+			actorId: user.id,
+			actorEmail: user.email ?? null,
+			action: 'upsert',
+			entityType: 'seo_metadata',
+			summary: 'Memuat metadata SEO standar untuk 7 halaman publik'
+		});
+
+		return { success: 'Metadata SEO standar untuk 7 halaman publik berhasil dimuat.' };
 	}
 };

@@ -8,7 +8,7 @@ let schemas;
 before(async () => {
 	vite = await createServer({
 		configFile: './vite.config.ts',
-		server: { middlewareMode: true },
+		server: { middlewareMode: true, hmr: false },
 		appType: 'custom'
 	});
 	schemas = await vite.ssrLoadModule('/src/lib/schemas/cms.ts');
@@ -88,6 +88,32 @@ test('validateMediaFile rejects unsupported MIME types and oversized files', () 
 
 	const validImg = { type: 'image/webp', size: 200 * 1024, name: 'branch.webp' };
 	assert.equal(schemas.validateMediaFile(validImg).ok, true);
+});
+
+test('serviceSchema validates official GIN services and rejects unsafe CTA links', () => {
+	const ok = schemas.serviceSchema.safeParse({
+		slug: 'gadai-elektronik',
+		title: 'Gadai Elektronik',
+		short_description: 'Layanan gadai barang elektronik resmi GIN.',
+		full_description: 'Setiap barang elektronik melalui pemeriksaan fisik langsung di cabang GIN.',
+		notes: 'Emas tidak diterima.',
+		image_url: '/gadgetgin.png',
+		cta_label: 'Pelajari Selengkapnya',
+		cta_href: '/simulasi?kategori=elektronik',
+		sort_order: 1,
+		is_published: true
+	});
+	assert.equal(ok.success, true);
+
+	const bad = schemas.serviceSchema.safeParse({
+		slug: 'Invalid Slug!',
+		title: 'X',
+		short_description: 'Pendek',
+		full_description: 'Pendek',
+		cta_label: 'Go',
+		cta_href: 'javascript:alert(1)'
+	});
+	assert.equal(bad.success, false);
 });
 
 test('unauthenticated request to /admin/dashboard redirects to /admin/login', async () => {

@@ -2,7 +2,9 @@
 	import { onMount } from 'svelte';
 	import {
 		BookOpen,
+		Calendar,
 		Handshake,
+		History,
 		ShieldCheck,
 		Target,
 		TrendingUp,
@@ -14,12 +16,39 @@
 	import OrgChartDiagram from '#lib/components/sections/OrgChartDiagram.svelte';
 	import SectionEyebrow from '#lib/components/ui/SectionEyebrow.svelte';
 	import SeoHead from '#lib/components/ui/SeoHead.svelte';
+	import { formatDateId } from '#lib/utils/format.js';
 	import { createScrollReveal, prefersReducedMotion } from '#lib/utils/motion.js';
 	import { buildBreadcrumbJsonLd } from '#lib/utils/seo.js';
 
 	let { data }: PageProps = $props();
 
 	let pageEl = $state<HTMLDivElement | null>(null);
+	let historySectionEl = $state<HTMLElement | null>(null);
+
+	let hasHistorySection = $derived(
+		Boolean(
+			data.profile.history?.trim() ||
+			data.profile.establishment_date ||
+			data.profile.establishment_year ||
+			data.milestones.length > 0
+		)
+	);
+
+	let formattedEstablishmentDate = $derived.by(() => {
+		if (data.profile.establishment_date) {
+			return formatDateId(data.profile.establishment_date);
+		}
+		if (data.profile.establishment_year) {
+			return `Tahun ${data.profile.establishment_year}`;
+		}
+		return null;
+	});
+
+	let fullHistoryText = $derived(data.profile.history?.trim() ?? '');
+	let typedLength = $state(0);
+	let typingStarted = $state(false);
+	let typingDone = $derived(typedLength >= fullHistoryText.length);
+	let displayedHistory = $derived(fullHistoryText.slice(0, typedLength));
 
 	const missionMeta = [
 		{ icon: ShieldCheck, label: 'Keamanan & Kepercayaan' },
@@ -48,7 +77,41 @@
 		const cleanReveal = createScrollReveal(pageEl);
 
 		if (prefersReducedMotion()) {
+			typedLength = fullHistoryText.length;
+			typingStarted = true;
 			return () => cleanReveal();
+		}
+
+		let timerId: ReturnType<typeof setInterval> | null = null;
+		let observer: IntersectionObserver | null = null;
+
+		const startTypewriter = () => {
+			if (typingStarted || !fullHistoryText) {
+				typedLength = fullHistoryText.length;
+				return;
+			}
+			typingStarted = true;
+			timerId = setInterval(() => {
+				if (typedLength >= fullHistoryText.length) {
+					if (timerId) clearInterval(timerId);
+					timerId = null;
+					return;
+				}
+				typedLength = Math.min(fullHistoryText.length, typedLength + 2);
+			}, 22);
+		};
+
+		if (historySectionEl && fullHistoryText) {
+			observer = new IntersectionObserver(
+				(entries) => {
+					if (entries.some((e) => e.isIntersecting)) {
+						startTypewriter();
+						observer?.disconnect();
+					}
+				},
+				{ threshold: 0.2 }
+			);
+			observer.observe(historySectionEl);
 		}
 
 		gsap.registerPlugin(ScrollTrigger);
@@ -72,6 +135,8 @@
 		return () => {
 			cleanReveal();
 			ctx.revert();
+			observer?.disconnect();
+			if (timerId) clearInterval(timerId);
 		};
 	});
 </script>
@@ -206,7 +271,105 @@
 		</div>
 	</section>
 
-	<!-- 3. SECTION STRUKTUR ORGANISASI (FINAL SECTION — HIERARCHICAL DIAGRAM) -->
+	<!-- 3. SECTION SEJARAH & TANGGAL BERDIRI (TYPEWRITER + TIMELINE MILESTONES) -->
+	{#if hasHistorySection}
+		<section
+			id="sejarah"
+			bind:this={historySectionEl}
+			aria-labelledby="history-title"
+			class="relative border-b border-[#171b19]/8 bg-white py-16 lg:py-24"
+		>
+			<div class="gin-container">
+				<div data-reveal class="flex flex-wrap items-end justify-between gap-4">
+					<div class="max-w-2xl">
+						<SectionEyebrow label="Jejak Langkah" />
+						<h2
+							id="history-title"
+							class="mt-3 text-3xl leading-[1.15] font-bold tracking-[-0.025em] text-[#171b19] sm:text-4xl"
+						>
+							Sejarah &amp; Tanggal Berdiri
+						</h2>
+					</div>
+
+					{#if formattedEstablishmentDate}
+						<div
+							class="inline-flex items-center gap-3 rounded-2xl border border-[#1e6b50]/20 bg-[#eef5f2] px-4 py-3"
+						>
+							<span
+								class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1e6b50] text-[#e6d3a7]"
+							>
+								<Calendar class="h-5 w-5" />
+							</span>
+							<div>
+								<p class="text-[10px] font-bold tracking-[0.14em] text-[#1e6b50] uppercase">
+									Resmi Berdiri
+								</p>
+								<p class="text-sm font-bold text-[#171b19] sm:text-base">
+									{formattedEstablishmentDate}
+								</p>
+							</div>
+						</div>
+					{/if}
+				</div>
+
+				<div class="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
+					{#if fullHistoryText}
+						<article
+							data-reveal
+							class="rounded-[2rem] border border-[#1e6b50]/15 bg-gradient-to-br from-[#faf8f4] via-white to-[#eef5f2]/60 p-7 shadow-[0_18px_48px_-24px_rgba(15,53,40,0.18)] sm:p-9 {data
+								.milestones.length > 0
+								? 'lg:col-span-6'
+								: 'lg:col-span-12'}"
+						>
+							<div
+								class="mb-4 flex items-center gap-2.5 text-xs font-bold tracking-[0.14em] text-[#1e6b50] uppercase"
+							>
+								<History class="h-4 w-4" />
+								<span>Kisah Perjalanan {data.profile.short_name}</span>
+							</div>
+
+							<p
+								class="min-h-[150px] text-sm leading-relaxed whitespace-pre-line text-[#171b19]/85 sm:text-base sm:leading-loose"
+							>
+								{displayedHistory}<span
+									class="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-0.5 bg-[#1e6b50] align-baseline {typingDone
+										? 'opacity-0'
+										: 'animate-pulse'}"
+									aria-hidden="true"
+								></span>
+							</p>
+						</article>
+					{/if}
+
+					{#if data.milestones.length > 0}
+						<div class="{fullHistoryText ? 'lg:col-span-6' : 'lg:col-span-12'} space-y-4">
+							{#each data.milestones as item, idx (item.id)}
+								<article
+									data-reveal
+									data-reveal-delay={idx * 0.06}
+									class="group relative flex gap-4 rounded-2xl border border-[#171b19]/10 bg-white p-5 shadow-[0_10px_28px_-16px_rgba(23,27,25,0.08)] transition-all duration-300 hover:border-[#1e6b50]/35"
+								>
+									<div class="shrink-0">
+										<span
+											class="inline-flex rounded-xl bg-gradient-to-r from-[#0f3528] to-[#1e6b50] px-3 py-1.5 font-mono text-xs font-bold text-[#f0ddb4]"
+										>
+											{item.year}
+										</span>
+									</div>
+									<div>
+										<h3 class="text-base font-bold text-[#171b19]">{item.title}</h3>
+										<p class="mt-1 text-sm leading-relaxed text-[#58635e]">{item.description}</p>
+									</div>
+								</article>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			</div>
+		</section>
+	{/if}
+
+	<!-- 4. SECTION STRUKTUR ORGANISASI (FINAL SECTION — HIERARCHICAL DIAGRAM) -->
 	<section
 		id="struktur-organisasi"
 		aria-labelledby="org-structure-title"

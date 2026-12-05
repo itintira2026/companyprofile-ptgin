@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { verifiedSimulationConfigs } from '#lib/data/verified-defaults.js';
 import { simulationConfigSchema, zodFieldErrors } from '#lib/schemas/cms.js';
 import { recordAuditLog, requireAdmin } from '#lib/services/cms.server.js';
 import type { AuditLogRecord, SimulationConfigRecord } from '#lib/types/cms.js';
@@ -85,6 +86,44 @@ export const actions: Actions = {
 
 		return {
 			success: `Konfigurasi simulasi "${payload.title}" berhasil disimpan.`
+		};
+	},
+
+	seedDefaultConfigs: async ({ locals }) => {
+		const { supabase, user } = await requireAdmin(locals, '/admin/simulasi');
+
+		const payloads = verifiedSimulationConfigs.map((cfg) => ({
+			category: cfg.category,
+			title: cfg.title,
+			description: cfg.description,
+			min_estimated_value: cfg.min_estimated_value,
+			max_estimated_value: cfg.max_estimated_value,
+			ltv_percent: cfg.ltv_percent,
+			service_fee_percent: cfg.service_fee_percent,
+			tenor_options_days: cfg.tenor_options_days,
+			disclaimer: cfg.disclaimer,
+			notes: cfg.notes,
+			is_published: cfg.is_published
+		}));
+
+		const { error: upsertErr } = await supabase
+			.from('simulation_configs')
+			.upsert(payloads, { onConflict: 'category' });
+
+		if (upsertErr) {
+			return fail(500, { error: `Gagal memuat konfigurasi standar: ${upsertErr.message}` });
+		}
+
+		await recordAuditLog(supabase, {
+			actorId: user.id,
+			actorEmail: user.email ?? null,
+			action: 'upsert',
+			entityType: 'simulation_configs',
+			summary: 'Memuat konfigurasi standar simulasi (elektronik & kendaraan)'
+		});
+
+		return {
+			success: 'Konfigurasi standar simulasi Elektronik & Kendaraan berhasil dimuat ke database.'
 		};
 	}
 };

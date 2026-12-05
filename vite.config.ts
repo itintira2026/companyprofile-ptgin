@@ -31,10 +31,7 @@ export default defineConfig({
 	},
 	server: {
 		warmup: {
-			clientFiles: [
-				'./src/routes/(public)/+layout.svelte',
-				'./src/routes/(public)/+page.svelte'
-			]
+			clientFiles: ['./src/routes/(public)/+layout.svelte', './src/routes/(public)/+page.svelte']
 		}
 	}
 });

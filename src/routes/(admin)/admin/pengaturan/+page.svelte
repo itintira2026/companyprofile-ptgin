@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Trash2 } from '@lucide/svelte';
+	import { Sparkles, Trash2 } from '@lucide/svelte';
 	import type { PageProps } from './$types';
 	import ToastBanner from '#lib/components/admin/ToastBanner.svelte';
 	import SocialBrandIcon from '#lib/components/ui/SocialBrandIcon.svelte';
@@ -163,7 +163,9 @@
 						class="w-full rounded-xl border border-[#171b19]/15 text-sm"
 					/>
 					<p class="mt-1 text-[11px] text-[#58635e]">
-						Bisa diisi URL penuh Google Play atau route internal (mis. <code class="font-mono">/simulasi</code>).
+						Bisa diisi URL penuh Google Play atau route internal (mis. <code class="font-mono">
+							/simulasi
+						</code>).
 					</p>
 				</div>
 				<div>
@@ -195,7 +197,20 @@
 			use:enhance
 			class="space-y-4 rounded-2xl border border-[#171b19]/10 bg-white p-6 lg:col-span-5"
 		>
-			<h2 class="text-lg font-bold text-[#171b19]">Override Metadata SEO</h2>
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<h2 class="text-lg font-bold text-[#171b19]">
+					Override Metadata SEO ({data.seoRows.length})
+				</h2>
+				<button
+					type="submit"
+					formaction="?/seedDefaultSeo"
+					formnovalidate
+					class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#1e6b50]/25 bg-[#eef5f2] px-3 py-1 text-[11px] font-semibold text-[#1e6b50] hover:bg-[#1e6b50] hover:text-white"
+				>
+					<Sparkles class="h-3 w-3" />
+					<span>Muat SEO Standar</span>
+				</button>
+			</div>
 
 			<div>
 				<label for="seo-route" class="mb-1 block text-xs font-semibold">Pilih Halaman</label>
@@ -206,10 +221,14 @@
 					class="w-full rounded-xl border border-[#171b19]/15 text-sm"
 				>
 					<option value="/">/ (Beranda)</option>
+					<option value="/produk/gadai-elektronik">/produk/gadai-elektronik</option>
+					<option value="/produk/gadai-bpkb-kendaraan">/produk/gadai-bpkb-kendaraan</option>
 					<option value="/cabang">/cabang</option>
 					<option value="/tentang-kami">/tentang-kami</option>
 					<option value="/berita">/berita</option>
 					<option value="/simulasi">/simulasi</option>
+					<option value="/privacy-policy">/privacy-policy</option>
+					<option value="/terms-of-service">/terms-of-service</option>
 				</select>
 			</div>
 
@@ -254,6 +273,38 @@
 			>
 				Simpan Metadata SEO
 			</button>
+
+			{#if data.seoRows.length > 0}
+				<div class="border-t border-[#171b19]/10 pt-3">
+					<p class="mb-2 text-xs font-semibold text-[#58635e]">Rute SEO Tersimpan:</p>
+					<div class="max-h-40 space-y-1.5 overflow-y-auto pr-1">
+						{#each data.seoRows as row (row.id)}
+							<div
+								class="flex items-center justify-between gap-2 rounded-xl bg-[#f6f8f7] px-3 py-1.5 text-xs"
+							>
+								<button
+									type="button"
+									onclick={() => (selectedRoute = row.route_path)}
+									class="truncate text-left font-mono font-semibold text-[#1e6b50] hover:underline"
+								>
+									{row.route_path}
+								</button>
+								<button
+									type="submit"
+									formaction="?/deleteSeo"
+									formnovalidate
+									name="id"
+									value={row.id}
+									aria-label={`Hapus SEO ${row.route_path}`}
+									class="shrink-0 rounded-lg p-1 text-red-600 hover:bg-red-50"
+								>
+									<Trash2 class="h-3.5 w-3.5" />
+								</button>
+							</div>
+						{/each}
+					</div>
+				</div>
+			{/if}
 		</form>
 	</div>
 
@@ -270,7 +321,8 @@
 			<div>
 				<h2 class="text-lg font-bold text-[#171b19]">Social Icon Footer</h2>
 				<p class="mt-0.5 text-xs text-[#58635e]">
-					Kelola tautan WhatsApp, Instagram, Email, dan Facebook yang tampil dengan ikon brand resmi di footer website.
+					Kelola tautan WhatsApp, Instagram, Email, dan Facebook yang tampil dengan ikon brand resmi
+					di footer website.
 				</p>
 			</div>
 
