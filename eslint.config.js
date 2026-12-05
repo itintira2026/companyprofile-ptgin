@@ -11,7 +11,7 @@ const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
 	{
-		ignores: ['tests/**', '.gemini/**', '.github/**']
+		ignores: ['tests/**', '.gemini/**', '.github/**', 'app.cjs']
 	},
 	js.configs.recommended,
 	ts.configs.recommendedTypeChecked,
